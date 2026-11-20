@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import clsx from "clsx";
+import { Link } from "react-router";
 import logoLarge from "../assets/images/svgs/logo-large.svg";
 import logoSmall from "../assets/images/svgs/logo-small.svg";
 import { NAV_ITEMS, type NavItemId } from "./navItems";
@@ -38,8 +39,8 @@ export default function Sidebar({
             const isActive = item.id === activeItem;
             return (
               <li key={item.id}>
-                <a
-                  href={item.href}
+                <Link
+                  to={item.href}
                   aria-current={isActive ? "page" : undefined}
                   title={collapsed ? item.label : undefined}
                   className={clsx(
@@ -62,7 +63,7 @@ export default function Sidebar({
                   <span className={clsx(collapsed && "sr-only")}>
                     {item.label}
                   </span>
-                </a>
+                </Link>
               </li>
             );
           })}

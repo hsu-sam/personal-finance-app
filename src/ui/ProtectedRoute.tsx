@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
+import { useUser } from "../features/authentication/useUser";
 
 type ProtectedRouteProps = {
   children: ReactNode;

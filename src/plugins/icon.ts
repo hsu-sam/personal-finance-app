@@ -12,7 +12,10 @@ export function registerLocalIcons() {
   const icons: Record<string, LocalIcon> = {};
 
   for (const path in svgFiles) {
-    const name = path.split("/").pop()?.replace(/^icon-|\.svg$/g, "");
+    const name = path
+      .split("/")
+      .pop()
+      ?.replace(/^icon-|\.svg$/g, "");
     if (!name) continue;
 
     const svg = svgFiles[path];

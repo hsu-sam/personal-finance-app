@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import clsx from "clsx";
+import { Link } from "react-router";
 import { NAV_ITEMS, type NavItemId } from "./navItems";
 
 interface MobileMenuProps {
@@ -18,8 +19,8 @@ export default function MobileMenu({ activeItem }: MobileMenuProps) {
           const isActive = item.id === activeItem;
           return (
             <li key={item.id} className="flex-1">
-              <a
-                href={item.href}
+              <Link
+                to={item.href}
                 aria-current={isActive ? "page" : undefined}
                 title={item.label}
                 className={clsx(
@@ -37,7 +38,7 @@ export default function MobileMenu({ activeItem }: MobileMenuProps) {
                   className={clsx("size-6 shrink-0", isActive && "text-green")}
                 />
                 <span className="sr-only md:not-sr-only">{item.label}</span>
-              </a>
+              </Link>
             </li>
           );
         })}
