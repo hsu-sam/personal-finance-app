@@ -1,16 +1,18 @@
-import { useState } from "react";
+import MobileMenu from "./components/MobileMenu";
 import Sidebar from "./components/Sidebar";
+import { useSidebarCollapsed } from "./hooks/useSidebarCollapsed";
 
 function App() {
-  const [collapsed, setCollapsed] = useState(false);
+  const { collapsed, toggle } = useSidebarCollapsed();
 
   return (
     <div>
       <Sidebar
         activeItem="pots"
         collapsed={collapsed}
-        onToggleCollapsed={() => setCollapsed((c) => !c)}
+        onToggleCollapsed={toggle}
       />
+      <MobileMenu activeItem="pots" />
     </div>
   );
 }

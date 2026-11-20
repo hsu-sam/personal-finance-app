@@ -2,26 +2,7 @@ import { Icon } from "@iconify/react";
 import clsx from "clsx";
 import logoLarge from "../assets/images/svgs/logo-large.svg";
 import logoSmall from "../assets/images/svgs/logo-small.svg";
-
-const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: "nav-overview", href: "/" },
-  {
-    id: "transactions",
-    label: "Transactions",
-    icon: "nav-transactions",
-    href: "/transactions",
-  },
-  { id: "budgets", label: "Budgets", icon: "nav-budgets", href: "/budgets" },
-  { id: "pots", label: "Pots", icon: "nav-pots", href: "/pots" },
-  {
-    id: "recurring-bills",
-    label: "Recurring bills",
-    icon: "nav-recurring-bills",
-    href: "/recurring-bills",
-  },
-] as const;
-
-export type NavItemId = (typeof NAV_ITEMS)[number]["id"];
+import { NAV_ITEMS, type NavItemId } from "./navItems";
 
 interface SidebarProps {
   activeItem: NavItemId;
@@ -37,7 +18,7 @@ export default function Sidebar({
   return (
     <aside
       className={clsx(
-        "flex h-screen flex-col rounded-r-xl bg-grey-900 pb-300 transition-[width] duration-200",
+        "hidden h-screen flex-col lg:flex rounded-r-xl bg-grey-900 pb-300 transition-[width] duration-200",
         collapsed ? "w-22" : "w-75",
       )}
     >
