@@ -7,6 +7,7 @@ import {
   ListboxOption,
   ListboxOptions,
 } from "@headlessui/react";
+import { Icon } from "@iconify/react";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
@@ -15,6 +16,8 @@ export interface DropdownOption<T extends string | number = string> {
   label: string;
   /** Leading content, e.g. a color dot */
   icon?: ReactNode;
+  /** Local icon name (e.g. "pot"); used when icon isn't set */
+  iconName?: string;
   /** Disabled options can't be picked */
   disabled?: boolean;
   /** Small text on the right, e.g. "Already used" */
@@ -46,6 +49,12 @@ const CaretDown = () => (
     <path d="M0 0h12L6 6z" />
   </svg>
 );
+
+const renderOptionIcon = (option: DropdownOption<string | number>) =>
+  option.icon ??
+  (option.iconName && (
+    <Icon aria-hidden="true" icon={`local:${option.iconName}`} />
+  ));
 
 export function Dropdown<T extends string | number = string>({
   options,
@@ -103,7 +112,7 @@ export function Dropdown<T extends string | number = string>({
             className,
           )}
         >
-          {selected?.icon}
+          {selected && renderOptionIcon(selected)}
           <span
             className={clsx(
               "flex-1 truncate",
@@ -144,7 +153,7 @@ export function Dropdown<T extends string | number = string>({
                   option.disabled && "opacity-30",
                 )}
               >
-                {option.icon}
+                {renderOptionIcon(option)}
               </span>
               <span className="flex-1 truncate">{option.label}</span>
               {option.hint && (

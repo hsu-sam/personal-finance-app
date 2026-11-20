@@ -1,4 +1,5 @@
 import { Button as HeadlessButton } from "@headlessui/react";
+import { Icon } from "@iconify/react";
 import clsx from "clsx";
 import { forwardRef, type ReactNode } from "react";
 
@@ -14,6 +15,10 @@ interface ButtonProps {
   fullWidth?: boolean;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
+  /** Local icon name (e.g. "pot"); used when startIcon isn't set */
+  startIconName?: string;
+  /** Local icon name (e.g. "caret-right"); used when endIcon isn't set */
+  endIconName?: string;
   className?: string;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
@@ -66,8 +71,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size = "md",
       isLoading = false,
       fullWidth = false,
-      startIcon,
-      endIcon,
+      startIcon: startIconProp,
+      endIcon: endIconProp,
+      startIconName,
+      endIconName,
       className,
       disabled = false,
       type = "button",
@@ -77,6 +84,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const isDisabled = disabled || isLoading;
     const isTertiary = variant === "tertiary";
+    const startIcon =
+      startIconProp ??
+      (startIconName && (
+        <Icon
+          aria-hidden="true"
+          icon={`local:${startIconName}`}
+          className="shrink-0"
+        />
+      ));
+    const endIcon =
+      endIconProp ??
+      (endIconName && (
+        <Icon
+          aria-hidden="true"
+          icon={`local:${endIconName}`}
+          className="shrink-0"
+        />
+      ));
 
     return (
       <HeadlessButton
@@ -111,7 +136,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             {startIcon}
             <span>{children}</span>
             {/* Tertiary shows the caret by default, matching the design */}
-            {endIcon ?? (isTertiary ? <CaretRight /> : null)}
+            {endIcon || (isTertiary ? <CaretRight /> : null)}
           </>
         )}
       </HeadlessButton>

@@ -3,7 +3,7 @@ import { addCollection } from "@iconify/react";
 type LocalIcon = { body: string; width: number; height: number };
 
 export function registerLocalIcons() {
-  const svgFiles = import.meta.glob<string>("../assets/image/svgs/*.svg", {
+  const svgFiles = import.meta.glob<string>("../assets/images/svgs/*.svg", {
     query: "?raw",
     import: "default",
     eager: true,
@@ -12,7 +12,7 @@ export function registerLocalIcons() {
   const icons: Record<string, LocalIcon> = {};
 
   for (const path in svgFiles) {
-    const name = path.split("/").pop()?.replace(".svg", "");
+    const name = path.split("/").pop()?.replace(/^icon-|\.svg$/g, "");
     if (!name) continue;
 
     const svg = svgFiles[path];
@@ -28,9 +28,13 @@ export function registerLocalIcons() {
       viewBox?.[2] ?? svg.match(/height="([\d.]+)"/)?.[1] ?? 24,
     );
 
+    // Keep the root's fill (e.g. fill="none"), since the wrapper is stripped
+    const rootFill = svg.match(/<svg[^>]*?\sfill="([^"]+)"/)?.[1];
+    const inner = svg.replace(/<svg[^>]*>|<\/svg>/g, "");
+
     icons[name] = {
       // Iconify expects only the inner content, not the <svg> wrapper
-      body: svg.replace(/<svg[^>]*>|<\/svg>/g, ""),
+      body: rootFill ? `<g fill="${rootFill}">${inner}</g>` : inner,
       width,
       height,
     };

@@ -4,6 +4,7 @@ import {
   Input as HeadlessInput,
   Label,
 } from "@headlessui/react";
+import { Icon } from "@iconify/react";
 import clsx from "clsx";
 import {
   forwardRef,
@@ -28,6 +29,10 @@ interface InputProps extends Omit<
   startIcon?: ReactNode;
   /** Trailing content, e.g. a search icon */
   endIcon?: ReactNode;
+  /** Local icon name (e.g. "search"); used when startIcon isn't set */
+  startIconName?: string;
+  /** Local icon name (e.g. "search"); used when endIcon isn't set */
+  endIconName?: string;
   fullWidth?: boolean;
   className?: string;
   wrapperClassName?: string;
@@ -49,8 +54,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       error,
       size = "default",
       variant = "default",
-      startIcon,
-      endIcon,
+      startIcon: startIconProp,
+      endIcon: endIconProp,
+      startIconName,
+      endIconName,
       fullWidth = false,
       className,
       wrapperClassName,
@@ -61,6 +68,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const hasError = Boolean(error);
+    const startIcon =
+      startIconProp ??
+      (startIconName && (
+        <Icon aria-hidden="true" icon={`local:${startIconName}`} />
+      ));
+    const endIcon =
+      endIconProp ??
+      (endIconName && (
+        <Icon aria-hidden="true" icon={`local:${endIconName}`} />
+      ));
 
     return (
       <Field
