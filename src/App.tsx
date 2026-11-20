@@ -1,19 +1,12 @@
-import MobileMenu from "./components/MobileMenu";
-import Sidebar from "./components/Sidebar";
-import { useSidebarCollapsed } from "./hooks/useSidebarCollapsed";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
 function App() {
-  const { collapsed, toggle } = useSidebarCollapsed();
-
   return (
-    <div>
-      <Sidebar
-        activeItem="pots"
-        collapsed={collapsed}
-        onToggleCollapsed={toggle}
-      />
-      <MobileMenu activeItem="pots" />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={}></Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
