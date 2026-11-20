@@ -24,7 +24,10 @@ export default function Sidebar({
       )}
     >
       <div
-        className={clsx("py-500", collapsed ? "flex justify-center" : "px-400")}
+        className={clsx(
+          "py-500",
+          collapsed ? "flex items-center justify-center" : "px-400",
+        )}
       >
         <img
           src={collapsed ? logoSmall : logoLarge}

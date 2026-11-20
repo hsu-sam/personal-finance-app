@@ -25,8 +25,7 @@ export default function AppLayout() {
         />
       </div>
 
-      {/* Bottom padding keeps content clear of the fixed MobileMenu */}
-      <main className="min-w-0 flex-1 px-200 pt-300 pb-24 md:px-500 lg:px-500 lg:pb-500">
+      <main className="min-w-0 flex-1 px-200 py-300 md:px-500 md:py-500 lg:py-400 lg:px-500">
         <Outlet />
       </main>
 

@@ -14,7 +14,7 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
       <div className="flex h-screen items-center justify-center">Loading</div>
     );
 
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (isAuthenticated) return <Navigate to="/login" replace />;
 
   return children;
 }
