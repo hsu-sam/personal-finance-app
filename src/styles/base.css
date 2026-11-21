@@ -84,6 +84,8 @@
   --spacing-300: 1.5rem; /* 24px */
   --spacing-400: 2rem; /* 32px */
   --spacing-500: 2.5rem; /* 40px */
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
