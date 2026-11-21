@@ -1,3 +1,5 @@
+import LoginForm from "../features/authentication/Login";
+
 export default function LoginView() {
-  return <div>This is Login page</div>;
+  return <LoginForm />;
 }
