@@ -2,9 +2,16 @@
   "name": "personal-finance-app",
   "version": "1.0.0",
   "description": "Personal finance app puts you in control of your spending. Track transactions, set budgets, and add to savings pots easily.",
-  "main": "app.ts",
+  "main": "dist/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "tsc --noEmit",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "start:prod": "pnpm run build && pnpm run start",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,js,json,md,yml,yaml}\""
   },
   "keywords": [],
   "author": "Samuel Hounsou",
@@ -23,8 +30,13 @@
     "mongoose": "^9.12.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
-    "typescript": "^7.0.2"
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0"
   }
 }

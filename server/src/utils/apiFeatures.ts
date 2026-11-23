@@ -6,7 +6,8 @@ type QueryString = {
   sort?: string;
   limit?: string;
   fields?: string;
-  [key: string]: string | string[] | Record<string, string | undefined> | undefined;
+  [key: string]:
+    string | string[] | Record<string, string | undefined> | undefined;
 };
 
 type APIFeaturesOptions = {
@@ -156,15 +157,9 @@ class APIFeatures {
 
   paginate(): this {
     const page = parsePositiveInteger(this.queryString.page, 1);
-    const limit = parsePositiveInteger(
-      this.queryString.limit,
-      100,
-      MAX_LIMIT,
-    );
+    const limit = parsePositiveInteger(this.queryString.limit, 100, MAX_LIMIT);
 
-    this.query = this.query
-      .skip((page - 1) * limit)
-      .limit(limit);
+    this.query = this.query.skip((page - 1) * limit).limit(limit);
 
     return this;
   }
