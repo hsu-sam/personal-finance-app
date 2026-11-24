@@ -31,14 +31,14 @@ const userSchema = new mongoose.Schema({
       },
       message: "Passwords do not match",
     },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
-    emailVerificationToken: { type: String, select: false },
-    passwordResetToken: { type: String, select: false },
-    passwordResetExpires: { type: Date, select: false },
   },
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
+  emailVerificationToken: { type: String, select: false },
+  passwordResetToken: { type: String, select: false },
+  passwordResetExpires: { type: Date, select: false },
 });
 
 const User = mongoose.model("User", userSchema);

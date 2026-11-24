@@ -1,5 +1,20 @@
 import mongoose, { Schema } from "mongoose";
 
+export const TRANSACTION_CATEGORIES = [
+  "Entertainment",
+  "Bills",
+  "Groceries",
+  "Dining Out",
+  "Transportation",
+  "Personal Care",
+  "Education",
+  "Lifestyle",
+  "Shopping",
+  "General",
+] as const;
+
+export type TransactionCategory = (typeof TRANSACTION_CATEGORIES)[number];
+
 const transactionSchema = new mongoose.Schema({
   user: {
     type: Schema.Types.ObjectId,
@@ -10,7 +25,7 @@ const transactionSchema = new mongoose.Schema({
     type: String,
     trim: true,
     minLength: 3,
-    maxLength: 20,
+    maxLength: 50,
     required: [true, "Recipient or sender name is required"],
   },
   avatar: {
@@ -20,7 +35,7 @@ const transactionSchema = new mongoose.Schema({
   category: {
     type: String,
     enum: {
-      values: "",
+      values: TRANSACTION_CATEGORIES,
       message: "{VALUE} is not a valid category",
     },
     default: "General",
@@ -36,6 +51,10 @@ const transactionSchema = new mongoose.Schema({
       validator: (value: number) => value !== 0,
       message: "Amount cannot be zero",
     },
+  },
+  recurring: {
+    type: Boolean,
+    default: false,
   },
 });
 
