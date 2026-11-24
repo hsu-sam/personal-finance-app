@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,js,json,md,yml,yaml}\"",
-    "prepare": "husky",
+    "prepare": "cd .. && husky server/.husky",
     "commitlint": "commitlint --edit"
   },
   "keywords": [],

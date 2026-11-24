@@ -1,1 +1,8 @@
-pnpm commitlint ${1}
+commit_msg_file="$1"
+case "$commit_msg_file" in
+  /*) ;;
+  *) commit_msg_file="$(pwd)/$commit_msg_file" ;;
+esac
+
+cd server
+pnpm exec commitlint --edit "$commit_msg_file"
