@@ -1,4 +1,4 @@
-import express from "express";
+import express, { Request, Response } from "express";
 import morgan from "morgan";
 import { rateLimit } from "express-rate-limit";
 import globalErrorHandler from "./controllers/errorController.js";
@@ -27,6 +27,9 @@ const limiter = rateLimit({
 app.use("/api", limiter);
 
 // 3) ROUTES
+app.get("/", (req: Request, res: Response) => {
+  res.send("Hello World!");
+});
 
 app.use((req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
