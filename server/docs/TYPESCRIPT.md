@@ -22,10 +22,10 @@ Do not repeatedly rediscover types that the application already knows.
 Be suspicious of:
 
 ```ts
-value: unknown
-data: unknown
-payload: unknown
-Record<string, unknown>
+value: unknown;
+data: unknown;
+payload: unknown;
+Record<string, unknown>;
 ```
 
 inside normal application code.
@@ -35,9 +35,7 @@ If the shape is known, use the actual type.
 Bad:
 
 ```ts
-const asDomainMapEventData = (
-  value: unknown,
-): DomainMapEventData => {
+const asDomainMapEventData = (value: unknown): DomainMapEventData => {
   if (typeof value !== "object" || value === null) {
     return {};
   }
@@ -49,9 +47,7 @@ const asDomainMapEventData = (
 Good:
 
 ```ts
-const handleDomainMap = (
-  data: DomainMapEventData,
-) => {
+const handleDomainMap = (data: DomainMapEventData) => {
   // ...
 };
 ```
@@ -78,9 +74,7 @@ return (
 when this is sufficient and clearer:
 
 ```ts
-return (
-  error as { code?: number }
-)?.code === DUPLICATE_KEY_ERROR_CODE;
+return (error as { code?: number })?.code === DUPLICATE_KEY_ERROR_CODE;
 ```
 
 Use runtime validation when the value is genuinely untrusted.
@@ -94,10 +88,7 @@ Do not add five checks merely to avoid one intentional cast.
 This is not real validation:
 
 ```ts
-if (
-  typeof value === "object" &&
-  value !== null
-) {
+if (typeof value === "object" && value !== null) {
   return value as Project;
 }
 ```
@@ -166,25 +157,22 @@ to compensate for bad upstream typing.
 Be suspicious of:
 
 ```ts
-toString()
-asString()
-safeString()
-stringifyValue()
-normalizeValue()
-toNumber()
-asBoolean()
-toRecord()
-asRecord()
+toString();
+asString();
+safeString();
+stringifyValue();
+normalizeValue();
+toNumber();
+asBoolean();
+toRecord();
+asRecord();
 ```
 
 Bad:
 
 ```ts
 const stringify = (value: unknown): string => {
-  if (
-    typeof value === "string" ||
-    typeof value === "number"
-  ) {
+  if (typeof value === "string" || typeof value === "number") {
     return `${value}`;
   }
 
@@ -217,9 +205,7 @@ Do not write universal conversion utilities unless the application genuinely nee
 Bad:
 
 ```ts
-const normalizeDomainName = (
-  value: unknown,
-): string => {
+const normalizeDomainName = (value: unknown): string => {
   if (typeof value === "string") {
     return value.trim().toLowerCase();
   }
@@ -237,9 +223,7 @@ A domain name should not randomly be a number.
 Prefer:
 
 ```ts
-const normalizeDomainName = (
-  domain: string,
-): string => {
+const normalizeDomainName = (domain: string): string => {
   return domain.trim().toLowerCase();
 };
 ```
@@ -296,7 +280,7 @@ Do not silently degrade invalid application state into empty values.
 Bad:
 
 ```ts
-data?.project?.config?.domain?.name
+data?.project?.config?.domain?.name;
 ```
 
 when the type guarantees those fields.
@@ -304,7 +288,7 @@ when the type guarantees those fields.
 Prefer:
 
 ```ts
-data.project.config.domain.name
+data.project.config.domain.name;
 ```
 
 Use optional chaining only when the value is genuinely optional.
@@ -318,9 +302,7 @@ Optional chaining should reflect the domain model, not uncertainty about the cod
 Bad:
 
 ```ts
-if (
-  typeof project.id !== "string"
-) {
+if (typeof project.id !== "string") {
   return "";
 }
 ```
@@ -346,13 +328,13 @@ If the type is wrong, fix the type or validate at the boundary.
 Be suspicious of:
 
 ```ts
-isRecord()
-asRecord()
-toRecord()
-getString()
-getNumber()
-getBoolean()
-getOptionalString()
+isRecord();
+asRecord();
+toRecord();
+getString();
+getNumber();
+getBoolean();
+getOptionalString();
 ```
 
 Bad:
@@ -371,7 +353,7 @@ const id = data.project.id;
 If the code relies heavily on:
 
 ```ts
-Record<string, unknown>
+Record<string, unknown>;
 ```
 
 fix the architecture.
@@ -392,9 +374,9 @@ type QueuePayload = {
 followed by:
 
 ```ts
-asDomainMapEventData(data)
-asDomainUnmapEventData(data)
-asProjectSyncEventData(data)
+asDomainMapEventData(data);
+asDomainUnmapEventData(data);
+asProjectSyncEventData(data);
 ```
 
 Prefer a discriminated union:
@@ -470,15 +452,13 @@ Be suspicious of helpers that:
 Bad:
 
 ```ts
-const getDomain = (
-  data: DomainData,
-): string => data.domain;
+const getDomain = (data: DomainData): string => data.domain;
 ```
 
 Prefer:
 
 ```ts
-data.domain
+data.domain;
 ```
 
 A helper should represent a real concept.
@@ -556,9 +536,7 @@ interface ProjectService {
   getProject(id: string): Promise<Project>;
 }
 
-class ProjectServiceImpl
-  implements ProjectService {
-}
+class ProjectServiceImpl implements ProjectService {}
 ```
 
 when there is only one implementation and no meaningful consumer abstraction.
@@ -598,10 +576,8 @@ Two similar lines do not automatically need a generic helper.
 Bad:
 
 ```ts
-const normalizeValue = <T>(
-  value: T,
-  normalizer: (value: T) => T,
-): T => normalizer(value);
+const normalizeValue = <T>(value: T, normalizer: (value: T) => T): T =>
+  normalizer(value);
 ```
 
 Prefer obvious duplication over a generic abstraction that makes code harder to trace.
@@ -613,11 +589,11 @@ Prefer obvious duplication over a generic abstraction that makes code harder to 
 Be suspicious of:
 
 ```ts
-function safeCast<T>()
-function getValue<T>()
-function normalize<T>()
-function parseValue<T>()
-function ensure<T>()
+function safeCast<T>();
+function getValue<T>();
+function normalize<T>();
+function parseValue<T>();
+function ensure<T>();
 ```
 
 when concrete types would be clearer.
@@ -681,11 +657,10 @@ Make impossible states impossible.
 Search for:
 
 ```ts
-String(value)
-Boolean(value)
-Number(value)
-`${value}`
-!!value
+String(value);
+Boolean(value);
+Number(value)`${value}`;
+!!value;
 ```
 
 when the type already guarantees the primitive.
@@ -713,9 +688,9 @@ Do not coerce values unnecessarily.
 Bad:
 
 ```ts
-String(undefined)
-Number("")
-Boolean("false")
+String(undefined);
+Number("");
+Boolean("false");
 ```
 
 can produce misleading values.
@@ -749,8 +724,7 @@ Reject them at the boundary or prevent them via types.
 This is fine:
 
 ```ts
-const domain =
-  input.domain.trim().toLowerCase();
+const domain = input.domain.trim().toLowerCase();
 ```
 
 if the input comes from a user-controlled boundary.
@@ -778,8 +752,7 @@ if (event) {
 Prefer:
 
 ```ts
-const shouldProcess =
-  event?.enabled === true;
+const shouldProcess = event?.enabled === true;
 ```
 
 But do not create unreadable boolean one-liners.
@@ -795,11 +768,7 @@ Do not use nested ternaries.
 Bad:
 
 ```ts
-const value = active
-  ? enabled
-    ? "a"
-    : "b"
-  : "c";
+const value = active ? (enabled ? "a" : "b") : "c";
 ```
 
 Use `if`, `switch`, or a simple variable assignment.
@@ -850,16 +819,14 @@ Bad:
 
 ```ts
 const rawDomain = data.domain;
-const normalizedDomain =
-  normalizeDomainName(rawDomain);
+const normalizedDomain = normalizeDomainName(rawDomain);
 const domain = normalizedDomain;
 ```
 
 Prefer:
 
 ```ts
-const domain =
-  data.domain.trim().toLowerCase();
+const domain = data.domain.trim().toLowerCase();
 ```
 
 Intermediate variables should clarify meaning, not inflate code.
@@ -1020,10 +987,7 @@ Likewise, do not add factories unless runtime selection or construction complexi
 Normal constructor injection is enough:
 
 ```ts
-new ProjectService(
-  projectRepository,
-  logger,
-);
+new ProjectService(projectRepository, logger);
 ```
 
 Do not add:
@@ -1081,10 +1045,7 @@ Small duplication can be cheaper than a bad abstraction.
 Bad:
 
 ```ts
-processValue(
-  value,
-  (value) => normalize(value),
-);
+processValue(value, (value) => normalize(value));
 ```
 
 when:
@@ -1104,15 +1065,13 @@ Do not turn normal calls into callback APIs without a reason.
 Bad:
 
 ```ts
-return new Promise(
-  async (resolve, reject) => {
-    try {
-      resolve(await run());
-    } catch (error) {
-      reject(error);
-    }
-  },
-);
+return new Promise(async (resolve, reject) => {
+  try {
+    resolve(await run());
+  } catch (error) {
+    reject(error);
+  }
+});
 ```
 
 Prefer:
@@ -1221,7 +1180,7 @@ Optionality should reflect real business semantics.
 Question:
 
 ```ts
-string | null | undefined
+string | null | undefined;
 ```
 
 when only one absence state is necessary.
@@ -1255,7 +1214,7 @@ Type it correctly.
 If code reaches:
 
 ```ts
-inspect(value)
+inspect(value);
 ```
 
 because the program does not know the value's type, inspect the root cause.
@@ -1315,9 +1274,7 @@ class DomainUtils {
 Prefer:
 
 ```ts
-const normalizeDomain = (
-  domain: string,
-) => {
+const normalizeDomain = (domain: string) => {
   // ...
 };
 ```
@@ -1351,9 +1308,7 @@ Private methods should clarify meaningful chunks of behavior.
 Bad:
 
 ```ts
-const isDomainEvent = (
-  value: unknown,
-): value is DomainEvent => {
+const isDomainEvent = (value: unknown): value is DomainEvent => {
   // 12 lines
 };
 ```
@@ -1396,9 +1351,9 @@ Boundary validation and internal typing are different concerns.
 Be suspicious of:
 
 ```ts
-Partial<Project>
-Partial<Config>
-Partial<EventData>
+Partial<Project>;
+Partial<Config>;
+Partial<EventData>;
 ```
 
 used deep in application logic.
@@ -1421,7 +1376,7 @@ Do not weaken large domain types just for convenience.
 Bad:
 
 ```ts
-Record<string, Handler>
+Record<string, Handler>;
 ```
 
 when valid keys are known.
@@ -1429,7 +1384,7 @@ when valid keys are known.
 Prefer:
 
 ```ts
-Record<EventName, Handler>
+Record<EventName, Handler>;
 ```
 
 or a typed object.
@@ -1467,9 +1422,9 @@ Use judgment.
 For Mongoose/Mongo code, avoid:
 
 ```ts
-Record<string, unknown>
-unknown
-any
+Record<string, unknown>;
+unknown;
+any;
 ```
 
 for known document shapes.
@@ -1479,18 +1434,15 @@ Define the document type.
 Bad:
 
 ```ts
-const domain =
-  document?.domain;
+const domain = document?.domain;
 
-return domain instanceof Types.ObjectId
-  ? domain.toHexString()
-  : undefined;
+return domain instanceof Types.ObjectId ? domain.toHexString() : undefined;
 ```
 
 when the schema guarantees:
 
 ```ts
-domain: Types.ObjectId
+domain: Types.ObjectId;
 ```
 
 Prefer:
@@ -1523,8 +1475,8 @@ HTTP handlers should parse/validate external input.
 Services should not receive:
 
 ```ts
-unknown
-Record<string, unknown>
+unknown;
+Record<string, unknown>;
 ```
 
 unless they are themselves the parsing boundary.
@@ -1552,8 +1504,8 @@ syncProject(
 when the function only needs:
 
 ```ts
-projectId
-rateLimit
+projectId;
+rateLimit;
 ```
 
 Prefer:
@@ -1582,7 +1534,7 @@ type ExistsResult = {
 when:
 
 ```ts
-Promise<boolean>
+Promise<boolean>;
 ```
 
 is sufficient.
@@ -1600,10 +1552,7 @@ Use enums or literal unions when there is a real closed set of values.
 Prefer:
 
 ```ts
-type Status =
-  | "pending"
-  | "running"
-  | "failed";
+type Status = "pending" | "running" | "failed";
 ```
 
 when that fits the codebase.
@@ -1652,14 +1601,14 @@ Prefer direct control flow when easier to understand.
 Avoid custom wrappers around:
 
 ```ts
-JSON.parse
-Array.isArray
-Object.keys
-Object.entries
-String.prototype.trim
-String.prototype.toLowerCase
-Map
-Set
+JSON.parse;
+Array.isArray;
+Object.keys;
+Object.entries;
+String.prototype.trim;
+String.prototype.toLowerCase;
+Map;
+Set;
 ```
 
 unless the wrapper adds meaningful domain behavior.
@@ -1714,27 +1663,27 @@ if (
 ```
 
 ```ts
-value ?? ""
+value ?? "";
 ```
 
 ```ts
-value ?? {}
+value ?? {};
 ```
 
 ```ts
-value ?? []
+value ?? [];
 ```
 
 ```ts
-return inspect(value)
+return inspect(value);
 ```
 
 ```ts
-return String(value)
+return String(value);
 ```
 
 ```ts
-Record<string, unknown>
+Record<string, unknown>;
 ```
 
 They are not automatically wrong, but they deserve scrutiny.
@@ -1746,9 +1695,7 @@ They are not automatically wrong, but they deserve scrutiny.
 A refactor is suspicious if it turns:
 
 ```ts
-return (
-  error as { code?: number }
-)?.code === DUPLICATE_KEY_ERROR_CODE;
+return (error as { code?: number })?.code === DUPLICATE_KEY_ERROR_CODE;
 ```
 
 into:
@@ -1768,15 +1715,13 @@ without adding meaningful correctness.
 Likewise, replacing:
 
 ```ts
-document.domain.toHexString()
+document.domain.toHexString();
 ```
 
 with:
 
 ```ts
-this.extractAndNormalizeDomainId(
-  document,
-)
+this.extractAndNormalizeDomainId(document);
 ```
 
 is not an improvement.
@@ -1855,11 +1800,8 @@ This is a complexity reduction exercise.
 Prefer:
 
 ```ts
-const handleDomainMap = async (
-  data: DomainMapEventData,
-) => {
-  const domain =
-    data.domain.trim().toLowerCase();
+const handleDomainMap = async (data: DomainMapEventData) => {
+  const domain = data.domain.trim().toLowerCase();
 
   await domainService.map({
     projectId: data.projectId,
@@ -1871,19 +1813,12 @@ const handleDomainMap = async (
 over:
 
 ```ts
-const handleDomainMap = async (
-  rawData: unknown,
-) => {
-  const data =
-    asDomainMapEventData(rawData);
+const handleDomainMap = async (rawData: unknown) => {
+  const data = asDomainMapEventData(rawData);
 
-  const projectId =
-    asOptionalString(data.projectId);
+  const projectId = asOptionalString(data.projectId);
 
-  const domain =
-    normalizeDomainName(
-      getSafeValue(data.domain),
-    );
+  const domain = normalizeDomainName(getSafeValue(data.domain));
 
   if (!projectId || !domain) {
     return;
