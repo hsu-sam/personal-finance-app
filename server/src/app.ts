@@ -1,9 +1,36 @@
 import express from "express";
+import morgan from "morgan";
+import { rateLimit } from "express-rate-limit";
+import globalErrorHandler from "./controllers/errorController.js";
+import AppError from "./utils/appError.js";
 
+// Start express app
 const app = express();
 
-app.get("/", (req, res) => {
-  res.send("Hello World!");
+// Development logging
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("dev"));
+}
+
+// Test middleware
+app.use((req, res, next) => {
+  next();
 });
+
+// Limit requests from same API
+const limiter = rateLimit({
+  max: 100,
+  windowMs: 60 * 60 * 1000,
+  message: "Too many requests from this IP, please try again in an hour!",
+});
+app.use("/api", limiter);
+
+// 3) ROUTES
+
+app.use((req, res, next) => {
+  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
+});
+
+app.use(globalErrorHandler);
 
 export default app;
