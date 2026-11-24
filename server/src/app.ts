@@ -13,7 +13,8 @@ if (process.env.NODE_ENV === "development") {
 }
 
 // Test middleware
-app.use((req, res, next) => {
+app.use((req, _res, next) => {
+  req.requestTime = new Date().toISOString();
   next();
 });
 
