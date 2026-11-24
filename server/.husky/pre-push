@@ -1,0 +1,2 @@
+cd server && pnpm test && pnpm lint
+cd ../client && pnpm lint && pnpm build

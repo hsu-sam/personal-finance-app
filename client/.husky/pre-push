@@ -1,0 +1,1 @@
+cd client && pnpm lint && pnpm build
