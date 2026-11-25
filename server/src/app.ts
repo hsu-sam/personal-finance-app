@@ -8,6 +8,8 @@ import { protect } from "./controllers/authController.js";
 import globalErrorHandler from "./controllers/errorController.js";
 import budgetRouter from "./routes/budgetRoutes.js";
 import potRouter from "./routes/potRoutes.js";
+import recurringBillRouter from "./routes/recurringBillRoutes.js";
+import transactionRouter from "./routes/transactionRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import AppError from "./utils/appError.js";
 
@@ -64,6 +66,8 @@ app.get("/", (req: Request, res: Response) => {
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/pots", protect, potRouter);
 app.use("/api/v1/budgets", protect, budgetRouter);
+app.use("/api/v1/transactions", protect, transactionRouter);
+app.use("/api/v1/recurring-bills", protect, recurringBillRouter);
 
 app.use((req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
