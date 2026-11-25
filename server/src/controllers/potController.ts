@@ -47,7 +47,6 @@ export const createPot = catchAsync(async (req, res) => {
   res.status(201).json({ status: "success", data: { pot } });
 });
 
-// `total` only changes through deposit/withdraw, so it is not editable here.
 export const updatePot = catchAsync(async (req, res) => {
   const { name, target, theme } = req.body;
   const pot = await Pot.findOneAndUpdate(
@@ -121,7 +120,6 @@ export const withdrawFromPot = catchAsync(async (req, res) => {
   res.status(200).json({ status: "success", data: result });
 });
 
-// Deleting a pot returns everything in it to the balance.
 export const deletePot = catchAsync(async (req, res) => {
   await mongoose.connection.transaction(async (session) => {
     const pot = await Pot.findOneAndDelete(

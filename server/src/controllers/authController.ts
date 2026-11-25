@@ -228,7 +228,6 @@ export const resetPassword = catchAsync(async (req, res) => {
   user.confirmPassword = req.body.confirmPassword;
   user.passwordResetToken = undefined;
   user.passwordResetExpires = undefined;
-  // The reset link reached this inbox, which proves the user owns it.
   user.isVerified = true;
   await user.save();
 
