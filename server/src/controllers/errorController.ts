@@ -19,7 +19,11 @@ const handleCastErrorDB = (err: mongoose.Error.CastError): AppError => {
 };
 
 const handleDuplicateFieldsDB = (err: DuplicateKeyError): AppError => {
-  const [[field, value]] = Object.entries(err.keyValue);
+  // Compound indexes lead with `user`; the field worth reporting comes last.
+  const [field, value] = Object.entries(err.keyValue).at(-1) as [
+    string,
+    unknown,
+  ];
   return new AppError(
     `Duplicate value "${String(value)}" for field "${field}". Please use another value!`,
     409,

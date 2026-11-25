@@ -32,6 +32,10 @@ const userSchema = new mongoose.Schema({
       message: "Passwords do not match",
     },
   },
+  balance: {
+    type: Number,
+    default: 0,
+  },
   isVerified: {
     type: Boolean,
     default: false,

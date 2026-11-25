@@ -26,6 +26,8 @@ const limiter = rateLimit({
 });
 app.use("/api", limiter);
 
+app.use(express.json({ limit: "10kb" }));
+
 // 3) ROUTES
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello World!");
