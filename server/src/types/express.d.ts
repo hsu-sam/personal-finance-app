@@ -1,11 +1,11 @@
-import type { Types } from "mongoose";
+import type { UserDocument } from "../models/userModel.js";
 
 declare global {
   namespace Express {
     interface Request {
       requestTime?: string;
-      // Set by the auth middleware on every protected route.
-      user: { _id: Types.ObjectId };
+      // Set by `protect` on every protected route.
+      user: UserDocument;
     }
   }
 }

@@ -1,11 +1,22 @@
 import express, { Request, Response } from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import helmet from "helmet";
 import morgan from "morgan";
 import { rateLimit } from "express-rate-limit";
+import { protect } from "./controllers/authController.js";
 import globalErrorHandler from "./controllers/errorController.js";
+import potRouter from "./routes/potRoutes.js";
+import userRouter from "./routes/userRoutes.js";
 import AppError from "./utils/appError.js";
 
 // Start express app
 const app = express();
+
+app.use(helmet());
+
+// The client runs on its own origin and needs to send the auth cookie.
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 
 // Development logging
 if (process.env.NODE_ENV === "development") {
@@ -26,12 +37,31 @@ const limiter = rateLimit({
 });
 app.use("/api", limiter);
 
+// Tighter limit where attackers would guess passwords or spam emails.
+const authLimiter = rateLimit({
+  limit: 10,
+  windowMs: 15 * 60 * 1000,
+  message: "Too many attempts, please try again in 15 minutes.",
+});
+app.use(
+  [
+    "/api/v1/users/login",
+    "/api/v1/users/forgot-password",
+    "/api/v1/users/resend-verification",
+  ],
+  authLimiter,
+);
+
 app.use(express.json({ limit: "10kb" }));
+app.use(cookieParser());
 
 // 3) ROUTES
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello World!");
 });
+
+app.use("/api/v1/users", userRouter);
+app.use("/api/v1/pots", protect, potRouter);
 
 app.use((req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));

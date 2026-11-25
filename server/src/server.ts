@@ -16,7 +16,20 @@ async function connectDB(): Promise<void> {
   console.log("MongoDB connected");
 }
 
+const REQUIRED_ENV = [
+  "JWT_SECRET",
+  "JWT_EXPIRES_IN",
+  "JWT_COOKIES_EXPIRES_IN",
+  "CLIENT_URL",
+  "EMAIL_FROM",
+] as const;
+
 async function startServer(): Promise<void> {
+  const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
+  if (missing.length) {
+    throw new Error(`Missing environment variables: ${missing.join(", ")}`);
+  }
+
   await connectDB();
 
   const port = process.env.PORT ? Number(process.env.PORT) : 3000;

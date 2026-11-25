@@ -68,7 +68,9 @@ const sendErrorProd = (err: HttpError, res: Response): void => {
   }
 };
 
-const globalErrorHandler: ErrorRequestHandler = (error, _req, res) => {
+// Express only treats a middleware as an error handler when it declares all
+// four parameters, so `_next` must stay even though it is unused.
+const globalErrorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   const err = error as HttpError;
 
   if (process.env.NODE_ENV === "development") {
