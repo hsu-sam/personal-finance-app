@@ -60,6 +60,7 @@ const transactionSchema = new mongoose.Schema({
 
 transactionSchema.index({ user: 1, date: -1 });
 transactionSchema.index({ user: 1, recurring: 1, date: -1 });
+transactionSchema.index({ user: 1, category: 1, date: -1 });
 
 const Transaction = mongoose.model("Transaction", transactionSchema);
 

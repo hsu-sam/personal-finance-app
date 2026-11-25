@@ -2,6 +2,7 @@ import type { Types } from "mongoose";
 import Transaction, {
   type TransactionCategory,
 } from "../models/transactionModels.js";
+import { getReferenceDate } from "./referenceDate.js";
 
 const DUE_SOON_DAYS = 5;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -150,31 +151,24 @@ export const searchAndSortRecurringBills = (
     .sort(compareBills(sort));
 };
 
-/**
- * "Today" is the user's latest transaction date, not the clock: the app's data
- * is frozen at 19 Aug 2024, so the real date would mark every bill unpaid.
- */
 export const getRecurringBills = async (
   userId: Types.ObjectId,
   search: string,
   sort: RecurringBillSort,
 ): Promise<{ bills: RecurringBill[]; summary: RecurringBillsSummary }> => {
-  const [latest, transactions] = await Promise.all([
-    Transaction.findOne({ user: userId })
-      .sort({ date: -1 })
-      .select("date")
-      .lean<{ date: Date }>(),
+  const [today, transactions] = await Promise.all([
+    getReferenceDate(userId),
     Transaction.find({ user: userId, recurring: true })
       .sort({ date: -1 })
       .select("name avatar category amount date")
       .lean<RecurringTransaction[]>(),
   ]);
 
-  if (!latest) {
+  if (!today) {
     return { bills: [], summary: summarizeRecurringBills([]) };
   }
 
-  const bills = buildRecurringBills(transactions, latest.date);
+  const bills = buildRecurringBills(transactions, today);
 
   return {
     bills: searchAndSortRecurringBills(bills, search, sort),

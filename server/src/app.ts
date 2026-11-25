@@ -6,6 +6,7 @@ import morgan from "morgan";
 import { rateLimit } from "express-rate-limit";
 import { protect } from "./controllers/authController.js";
 import globalErrorHandler from "./controllers/errorController.js";
+import budgetRouter from "./routes/budgetRoutes.js";
 import potRouter from "./routes/potRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import AppError from "./utils/appError.js";
@@ -62,6 +63,7 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/pots", protect, potRouter);
+app.use("/api/v1/budgets", protect, budgetRouter);
 
 app.use((req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));

@@ -1,4 +1,4 @@
-import type { ErrorRequestHandler, Response } from "express";
+import type { ErrorRequestHandler } from "express";
 import mongoose from "mongoose";
 import AppError from "../utils/appError.js";
 
@@ -7,6 +7,8 @@ type HttpError = Error & {
   status?: "fail" | "error";
   isOperational?: boolean;
   code?: number;
+  // Set by express.json (body-parser) on client errors such as bad JSON.
+  expose?: boolean;
 };
 
 type DuplicateKeyError = HttpError & {
@@ -25,7 +27,7 @@ const handleDuplicateFieldsDB = (err: DuplicateKeyError): AppError => {
     unknown,
   ];
   return new AppError(
-    `Duplicate value "${String(value)}" for field "${field}". Please use another value!`,
+    `This ${field} (${String(value)}) is already in use. Please choose another.`,
     409,
   );
 };
@@ -43,56 +45,53 @@ const handleJWTError = () =>
 const handleJWTExpiredError = () =>
   new AppError("Your token has expired! Please log in again.", 401);
 
-const sendErrorDev = (err: HttpError, res: Response): void => {
-  res.status(err.statusCode ?? 500).json({
-    status: err.status ?? "error",
-    error: err,
-    message: err.message,
-    stack: err.stack,
-  });
-};
+const handleBodyParserError = (err: HttpError): AppError =>
+  new AppError(
+    err.statusCode === 413
+      ? "Request body is too large"
+      : "Request body is not valid JSON",
+    err.statusCode ?? 400,
+  );
 
-const sendErrorProd = (err: HttpError, res: Response): void => {
-  if (err.isOperational) {
-    res.status(err.statusCode ?? 500).json({
-      status: err.status ?? "error",
-      message: err.message,
-    });
-  } else {
-    console.error("ERROR 💥", err);
-
-    res.status(500).json({
-      status: "error",
-      message: "Something went very wrong!",
-    });
+/** Turns known library errors into AppErrors; anything else passes through. */
+const toKnownError = (err: HttpError): HttpError => {
+  if (err instanceof mongoose.Error.CastError) return handleCastErrorDB(err);
+  if (err.code === 11000) {
+    return handleDuplicateFieldsDB(err as DuplicateKeyError);
   }
+  if (err instanceof mongoose.Error.ValidationError) {
+    return handleValidationErrorDB(err);
+  }
+  if (err.name === "JsonWebTokenError") return handleJWTError();
+  if (err.name === "TokenExpiredError") return handleJWTExpiredError();
+  if (err.expose && (err.statusCode ?? 500) < 500) {
+    return handleBodyParserError(err);
+  }
+  return err;
 };
 
 // Express only treats a middleware as an error handler when it declares all
 // four parameters, so `_next` must stay even though it is unused.
 const globalErrorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  const err = error as HttpError;
+  const original = error as HttpError;
+  const err = toKnownError(original);
+  const isDev = process.env.NODE_ENV === "development";
 
-  if (process.env.NODE_ENV === "development") {
-    sendErrorDev(err, res);
-    return;
+  if (!err.isOperational) {
+    console.error("ERROR 💥", original);
   }
 
-  let handledError: HttpError = err;
+  // Status and message are the same in every environment, so the client
+  // behaves identically in dev and production. Dev only adds debugging detail.
+  const statusCode = err.isOperational ? (err.statusCode ?? 500) : 500;
+  const message =
+    err.isOperational || isDev ? err.message : "Something went very wrong!";
 
-  if (err instanceof mongoose.Error.CastError) {
-    handledError = handleCastErrorDB(err);
-  } else if (err.code === 11000) {
-    handledError = handleDuplicateFieldsDB(err as DuplicateKeyError);
-  } else if (err instanceof mongoose.Error.ValidationError) {
-    handledError = handleValidationErrorDB(err);
-  } else if (err.name === "JsonWebTokenError") {
-    handledError = handleJWTError();
-  } else if (err.name === "TokenExpiredError") {
-    handledError = handleJWTExpiredError();
-  }
-
-  sendErrorProd(handledError, res);
+  res.status(statusCode).json({
+    status: statusCode < 500 ? "fail" : "error",
+    message,
+    ...(isDev && { stack: original.stack, error: original }),
+  });
 };
 
 export default globalErrorHandler;
