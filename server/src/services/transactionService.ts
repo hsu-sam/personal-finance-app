@@ -67,3 +67,30 @@ export const getTransactions = async (
     },
   };
 };
+
+/** All-time money in and out, for the Overview page's Income and Expenses. */
+export const getTransactionSummary = async (
+  userId: Types.ObjectId,
+): Promise<{ income: number; expenses: number }> => {
+  const [totals] = await Transaction.aggregate<{
+    income: number;
+    expenses: number;
+  }>([
+    { $match: { user: userId } },
+    {
+      $group: {
+        _id: null,
+        income: { $sum: { $cond: [{ $gt: ["$amount", 0] }, "$amount", 0] } },
+        expenses: {
+          $sum: { $cond: [{ $lt: ["$amount", 0] }, { $abs: "$amount" }, 0] },
+        },
+      },
+    },
+  ]);
+
+  // Summing floats can leave values like 3814.2500000000005.
+  return {
+    income: Math.round((totals?.income ?? 0) * 100) / 100,
+    expenses: Math.round((totals?.expenses ?? 0) * 100) / 100,
+  };
+};

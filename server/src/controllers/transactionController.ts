@@ -4,6 +4,7 @@ import {
 } from "../models/transactionModels.js";
 import {
   TRANSACTION_SORTS,
+  getTransactionSummary,
   getTransactions,
   type TransactionSort,
 } from "../services/transactionService.js";
@@ -58,4 +59,10 @@ export const getAllTransactions = catchAsync(async (req, res) => {
     results: result.transactions.length,
     data: result,
   });
+});
+
+export const getSummary = catchAsync(async (req, res) => {
+  const summary = await getTransactionSummary(req.user._id);
+
+  res.status(200).json({ status: "success", data: { summary } });
 });
