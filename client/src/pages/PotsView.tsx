@@ -1,3 +1,4 @@
+import Pots from "../components/Pots";
 import { Button } from "../ui/Button";
 
 export default function PotsView() {
@@ -8,7 +9,9 @@ export default function PotsView() {
         <Button>+ Add New Pot</Button>
       </header>
 
-      <div className="h-screen w-full bg-army-green"></div>
+      <div className="h-screen w-full">
+        <Pots/>
+      </div>
     </div>
   );
 }
