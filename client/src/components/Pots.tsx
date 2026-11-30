@@ -3,7 +3,7 @@ import { Button } from "../ui/Button";
 
 export default function Pots() {
   return (
-    <div className="flex flex-col gap-400 p-300 bg-white rounded-xl max-w-[510px]">
+    <div className="flex flex-col gap-400 p-300 bg-white rounded-xl max-w-127.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-200">
           <div className="w-4 h-4 bg-green rounded-full"></div>

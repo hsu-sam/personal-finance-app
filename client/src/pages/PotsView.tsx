@@ -10,7 +10,7 @@ export default function PotsView() {
       </header>
 
       <div className="h-screen w-full">
-        <Pots/>
+        <Pots />
       </div>
     </div>
   );
