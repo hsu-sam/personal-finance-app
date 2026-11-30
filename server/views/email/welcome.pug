@@ -1,0 +1,11 @@
+extends _layout
+include _mixins
+
+block content
+  +heading("Your account is ready")
+  p(style="margin:0 0 16px;") Your email is verified. Here's what you can do with finance:
+  ul(style="margin:0 0 16px;padding-left:20px;")
+    li(style="margin:0 0 8px;") Set budgets and see what you've spent in each category this month.
+    li(style="margin:0 0 8px;") Save towards goals with pots.
+    li(style="margin:0 0 8px;") Keep track of your recurring bills and what's due soon.
+  +button(clientUrl, "Open finance")

@@ -1,0 +1,25 @@
+//- Base for every email. Email clients ignore <style> blocks and most modern
+//- CSS, so layout is done with tables and every style is inline.
+- const font = '"Public Sans", Arial, Helvetica, sans-serif'
+
+doctype html
+html(lang="en")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title= subject
+  body(style=`margin:0;padding:0;background-color:#F8F4F0;font-family:${font};`)
+    table(role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8F4F0;")
+      tr
+        td(align="center" style="padding:32px 16px;")
+          table(role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;")
+            //- Header with the text wordmark (Gmail blocks SVG logos).
+            tr
+              td(style=`background-color:#201F24;border-radius:12px 12px 0 0;padding:24px 32px;font-family:${font};font-size:24px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;`) finance
+            tr
+              td(style=`background-color:#FFFFFF;border-radius:0 0 12px 12px;padding:32px;font-family:${font};font-size:16px;line-height:24px;color:#201F24;`)
+                p(style="margin:0 0 16px;") Hi #{firstName},
+                block content
+            tr
+              td(align="center" style=`padding:24px 32px 0;font-family:${font};font-size:12px;line-height:18px;color:#696868;`)
+                | You're receiving this because you have an account with finance.

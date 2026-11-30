@@ -11,7 +11,6 @@
     "format": "prettier --write src \"*.{js,ts,json,html}\"",
     "format:check": "prettier --check src \"*.{js,ts,json,html}\"",
     "preview": "vite preview",
-    "prepare": "cd .. && husky client/.husky",
     "commitlint": "commitlint --edit"
   },
   "dependencies": {

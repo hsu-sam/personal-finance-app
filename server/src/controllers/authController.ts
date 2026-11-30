@@ -4,11 +4,19 @@ import User, { hashToken, type UserDocument } from "../models/userModel.js";
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
 import {
+  sendPasswordChangedEmail,
   sendPasswordResetEmail,
   sendVerificationEmail,
+  sendWelcomeEmail,
 } from "../utils/email.js";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+const sendInBackground = (email: Promise<void>, kind: string): void => {
+  email.catch((error: unknown) => {
+    console.error(`${kind} email failed:`, error);
+  });
+};
 
 // server.ts checks these are set before the app starts.
 const JWT_SECRET = process.env.JWT_SECRET as string;
@@ -20,8 +28,6 @@ const cookieOptions = (): CookieOptions => ({
   path: "/",
 });
 
-// Body fields arrive untyped. Requiring strings also stops query-operator
-// objects like { "$gt": "" } from reaching Mongo filters.
 const requireString = (value: unknown, field: string): string => {
   if (typeof value !== "string" || value.length === 0) {
     throw new AppError(`Please provide your ${field}`, 400);
@@ -66,9 +72,9 @@ export const signup = catchAsync(async (req, res) => {
       user,
       `${process.env.CLIENT_URL}/verify-email/${token}`,
     );
-  } catch {
-    // Without the email the account could never be verified; remove it so
-    // the user can sign up again with the same address.
+  } catch (error) {
+    console.error("Verification email failed:", error);
+
     await User.deleteOne({ _id: user._id });
     throw new AppError(
       "We couldn't send the verification email. Please try again later.",
@@ -97,6 +103,7 @@ export const verifyEmail = catchAsync(async (req, res) => {
   user.emailVerificationExpires = undefined;
   await user.save({ validateBeforeSave: false });
 
+  sendInBackground(sendWelcomeEmail(user), "Welcome");
   createSendToken(user, 200, res);
 });
 
@@ -160,8 +167,6 @@ export const protect = catchAsync(async (req, _res, next) => {
     );
   }
 
-  // Throws JsonWebTokenError / TokenExpiredError, which the error handler
-  // turns into 401s.
   const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload & {
     id: string;
     iat: number;
@@ -197,7 +202,8 @@ export const forgotPassword = catchAsync(async (req, res) => {
         user,
         `${process.env.CLIENT_URL}/reset-password/${token}`,
       );
-    } catch {
+    } catch (error) {
+      console.error("Password reset email failed:", error);
       user.passwordResetToken = undefined;
       user.passwordResetExpires = undefined;
       await user.save({ validateBeforeSave: false });
@@ -231,6 +237,7 @@ export const resetPassword = catchAsync(async (req, res) => {
   user.isVerified = true;
   await user.save();
 
+  sendInBackground(sendPasswordChangedEmail(user), "Password changed");
   createSendToken(user, 200, res);
 });
 
@@ -250,5 +257,6 @@ export const updatePassword = catchAsync(async (req, res) => {
   user.confirmPassword = req.body.confirmPassword;
   await user.save();
 
+  sendInBackground(sendPasswordChangedEmail(user), "Password changed");
   createSendToken(user, 200, res);
 });
