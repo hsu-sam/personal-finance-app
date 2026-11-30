@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+  # Usage telemetry pulled in by swagger-ui-express; not needed to run.
+  "@scarf/scarf": false

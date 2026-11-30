@@ -4,8 +4,10 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import { rateLimit } from "express-rate-limit";
+import swaggerUi from "swagger-ui-express";
 import { protect } from "./controllers/authController.js";
 import globalErrorHandler from "./controllers/errorController.js";
+import { openapiDocument } from "./docs/openapi.js";
 import budgetRouter from "./routes/budgetRoutes.js";
 import potRouter from "./routes/potRoutes.js";
 import recurringBillRouter from "./routes/recurringBillRoutes.js";
@@ -33,6 +35,20 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
+
+// API docs. "/api-docs" is outside the "/api" rate limiter below: Express
+// matches whole path segments, so "/api" doesn't cover "/api-docs".
+app.get("/api-docs.json", (_req, res) => {
+  res.json(openapiDocument);
+});
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(openapiDocument, {
+    customSiteTitle: "Personal Finance API",
+    swaggerOptions: { persistAuthorization: true },
+  }),
+);
 
 // Limit requests from same API
 const limiter = rateLimit({

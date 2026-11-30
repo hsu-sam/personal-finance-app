@@ -35,6 +35,12 @@ export default tseslint.config(
   {
     ...node.configs["flat/recommended-module"],
     files: ["src/**/*.{js,ts}"],
+    rules: {
+      ...node.configs["flat/recommended-module"].rules,
+      // Type-only imports are erased at compile time, so a devDependency such
+      // as openapi-types never has to be installed in production.
+      "n/no-unpublished-import": ["error", { ignoreTypeImport: true }],
+    },
   },
   prettier,
 );
