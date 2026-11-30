@@ -22,13 +22,35 @@ const REQUIRED_ENV = [
   "JWT_COOKIES_EXPIRES_IN",
   "CLIENT_URL",
   "EMAIL_FROM",
-] as const;
+];
 
-async function startServer(): Promise<void> {
-  const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
+// utils/email.ts sends through SendGrid in production and the EMAIL_* inbox
+// everywhere else.
+const MAIL_ENV =
+  process.env.NODE_ENV === "production"
+    ? ["SENDGRID_SERVER", "SENDGRID_USERNAME", "SENDGRID_PASSWORD"]
+    : ["EMAIL_HOST", "EMAIL_PORT", "EMAIL_USERNAME", "EMAIL_PASSWORD"];
+
+const COOKIE_SAME_SITE_VALUES = ["lax", "strict", "none"];
+
+function checkEnv(): void {
+  const missing = [...REQUIRED_ENV, ...MAIL_ENV].filter(
+    (key) => !process.env[key],
+  );
   if (missing.length) {
     throw new Error(`Missing environment variables: ${missing.join(", ")}`);
   }
+
+  const sameSite = process.env.COOKIE_SAME_SITE;
+  if (sameSite && !COOKIE_SAME_SITE_VALUES.includes(sameSite)) {
+    throw new Error(
+      `COOKIE_SAME_SITE must be one of: ${COOKIE_SAME_SITE_VALUES.join(", ")}`,
+    );
+  }
+}
+
+async function startServer(): Promise<void> {
+  checkEnv();
 
   await connectDB();
 

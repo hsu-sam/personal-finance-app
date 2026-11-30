@@ -20,7 +20,7 @@ const parseAmount = (amount: unknown): number => {
 };
 
 export const getAllPots = catchAsync(async (req, res) => {
-  const pots = await Pot.find({ user: req.user._id }).select("-__v");
+  const pots = await Pot.find({ user: req.user._id });
 
   res.status(200).json({
     status: "success",
@@ -33,7 +33,7 @@ export const getPot = catchAsync(async (req, res) => {
   const pot = await Pot.findOne({
     _id: req.params.id,
     user: req.user._id,
-  }).select("-__v");
+  });
 
   if (!pot) throw new AppError("No pot found with that ID", 404);
 
@@ -53,7 +53,7 @@ export const updatePot = catchAsync(async (req, res) => {
     { _id: req.params.id, user: req.user._id },
     { name, target, theme },
     { returnDocument: "after", runValidators: true },
-  ).select("-__v");
+  );
 
   if (!pot) throw new AppError("No pot found with that ID", 404);
 

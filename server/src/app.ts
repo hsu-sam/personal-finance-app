@@ -16,6 +16,14 @@ import AppError from "./utils/appError.js";
 // Start express app
 const app = express();
 
+// Hosts like Render, Railway or Heroku put one proxy in front of the app.
+// Without this, req.ip is the proxy's address, so the rate limiters would
+// count every user as the same client. Not set locally, where there is no
+// proxy and X-Forwarded-For could be spoofed.
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(helmet());
 
 // The client runs on its own origin and needs to send the auth cookie.
@@ -25,12 +33,6 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
-
-// Test middleware
-app.use((req, _res, next) => {
-  req.requestTime = new Date().toISOString();
-  next();
-});
 
 // Limit requests from same API
 const limiter = rateLimit({

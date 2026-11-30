@@ -21,10 +21,17 @@ const sendInBackground = (email: Promise<void>, kind: string): void => {
 // server.ts checks these are set before the app starts.
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
+// "lax" when the client and API share a site (e.g. app.example.com and
+// api.example.com). Set COOKIE_SAME_SITE=none when they are on different
+// domains, or browsers won't send the cookie. "none" requires HTTPS, so it
+// forces `secure`. server.ts validates the value at startup.
+const sameSite = (process.env.COOKIE_SAME_SITE || "lax") as
+  "lax" | "strict" | "none";
+
 const cookieOptions = (): CookieOptions => ({
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production" || sameSite === "none",
+  sameSite,
   path: "/",
 });
 
