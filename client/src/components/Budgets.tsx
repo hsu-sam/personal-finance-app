@@ -1,7 +1,7 @@
 import { Icon } from "@iconify/react";
 import jamesThompson from "../assets/images/avatars/james-thompson.jpg";
 
-export default function Budgets () {
+export default function Budgets() {
   return (
     <div className="flex flex-col gap-250 p-400 bg-white rounded-xl max-w-152">
       <div className="flex items-center justify-between">
