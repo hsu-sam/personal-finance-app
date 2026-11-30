@@ -1,6 +1,7 @@
 import { useState } from "react";
 import AddBudgetModal from "../components/modals/AddBudgetModal";
 import { Button } from "../ui/Button";
+import Budgets from "../components/Budgets";
 
 export default function BudgetsView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -12,7 +13,7 @@ export default function BudgetsView() {
         <Button onClick={() => setIsModalOpen(true)}>+ Add New Budget</Button>
       </header>
 
-      <div className="h-screen w-full bg-army-green"></div>
+      <Budgets />
 
       <AddBudgetModal
         isOpen={isModalOpen}
