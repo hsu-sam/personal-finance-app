@@ -16,6 +16,7 @@ export interface DropdownOption<T extends string | number = string> {
   label: string;
   /** Leading content, e.g. a color dot */
   icon?: ReactNode;
+  color?: string;
   /** Local icon name (e.g. "pot"); used when icon isn't set */
   iconName?: string;
   /** Disabled options can't be picked */
@@ -52,6 +53,13 @@ const CaretDown = () => (
 
 const renderOptionIcon = (option: DropdownOption<string | number>) =>
   option.icon ??
+  (option.color && (
+    <span
+      aria-hidden="true"
+      className="h-200 w-200 shrink-0 rounded-full"
+      style={{ backgroundColor: option.color }}
+    />
+  )) ??
   (option.iconName && (
     <Icon aria-hidden="true" icon={`local:${option.iconName}`} />
   ));
@@ -108,7 +116,7 @@ export function Dropdown<T extends string | number = string>({
             "data-disabled:cursor-not-allowed data-disabled:bg-grey-100 data-disabled:opacity-60",
             hasError
               ? "border-red"
-              : "border-beige-500 hover:border-grey-500 data-open:border-grey-900 data-focus:border-grey-900",
+              : "border-beige-500 hover:border-grey-100 data-open:border-grey-900 data-focus:border-grey-900",
             className,
           )}
         >
@@ -141,7 +149,7 @@ export function Dropdown<T extends string | number = string>({
               value={option.value}
               disabled={option.disabled}
               className={clsx(
-                "flex cursor-pointer items-center gap-150 border-b border-grey-100 py-150",
+                "flex cursor-pointer items-center gap-150 border-b border-grey-100 py-150 rounded-lg",
                 "text-preset-4 text-grey-900 last:border-b-0",
                 "data-focus:bg-beige-100 data-selected:font-bold",
                 "data-disabled:cursor-not-allowed data-disabled:text-grey-500",
