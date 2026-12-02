@@ -13,7 +13,7 @@ export default function AddPotModal({ isOpen, onClose }: AddBudgetModalProps) {
   const [selectedAction, setSelectedAction] = useState("green");
   const options = [
     { color: "#277C78", value: "green", label: "Green" },
-    { color:"#F2CDAC", value: "yellow", label: "Yellow" },
+    { color: "#F2CDAC", value: "yellow", label: "Yellow" },
   ];
 
   return (
