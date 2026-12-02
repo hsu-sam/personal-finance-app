@@ -2,22 +2,50 @@ import { NavLink } from "react-router";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { Icon } from "@iconify/react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, type LoginFormData } from "../../schemas/authSchemas";
 
 export default function LoginForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors: isSubmitting },
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = (data: LoginFormData) => {
+    console.log(data);
+  };
+
   return (
     <div className="bg-white rounded-xl flex flex-col gap-400 p-400 min-w-85.75 w-140">
       <h1 className="text-preset-1">Login</h1>
 
-      <form action="" className="flex flex-col gap-400">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-400">
         <div className="flex flex-col gap-200">
-          <Input label="Email" type="email" />
+          <Input
+            label="Email"
+            type="email"
+            {...register("email")}
+            error={isSubmitting.email?.message}
+          />
           <Input
             label="Password"
             type="password"
             endIcon={<Icon icon="local:show-password" className="text-sm" />}
+            {...register("password")}
+            error={isSubmitting.password?.message}
           />
         </div>
-        <Button className="w-full">Login</Button>
+        <Button className="w-full" type="submit" variant="primary">
+          Login
+        </Button>
       </form>
 
       <p className="text-preset-4 text-grey-500 justify-center flex items-center gap-100">
