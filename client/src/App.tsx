@@ -9,6 +9,8 @@ import RecurringBillsView from "./pages/RecurringBillsView";
 import SignupView from "./pages/SignupView";
 import TransactionView from "./pages/TransactionView";
 import ProtectedRoute from "./ui/ProtectedRoute";
+import ForgotPassword from "./pages/ForgotPasswordView";
+import ResetPassword from "./pages/ResetPasswordView";
 
 function App() {
   return (
@@ -31,6 +33,8 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="login" element={<LoginView />} />
           <Route path="signup" element={<SignupView />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="reset-password" element={<ResetPassword />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

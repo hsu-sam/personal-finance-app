@@ -10,12 +10,10 @@ export const signupSchema = z
     name: z.string().min(1, "Please enter your name"),
     email: z.email("Please enter a valid email address"),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z
-      .string()
-      .min(1, "Confirm Password must be at least 8 characters"),
+    confirmPassword: z.string().min(1, "Please confirm your password "),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Please confirm your password",
+    message: "Passwords don't match",
     path: ["confirmPassword"],
   });
 

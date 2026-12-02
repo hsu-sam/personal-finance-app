@@ -43,14 +43,22 @@ export default function LoginForm() {
             error={isSubmitting.password?.message}
           />
         </div>
-        <Button className="w-full" type="submit" variant="primary">
-          Login
-        </Button>
+        <div className="flex flex-col gap-200">
+          <NavLink
+            to="/forgot-password"
+            className="text-grey-900 hover:text-grey-500 text-preset-4 text-start"
+          >
+            Forgot Password?
+          </NavLink>
+          <Button className="w-full" type="submit" variant="primary">
+            Login
+          </Button>
+        </div>
       </form>
 
       <p className="text-preset-4 text-grey-500 justify-center flex items-center gap-100">
         Need to create an account?
-        <NavLink to="/signup" className="text-grey-900">
+        <NavLink to="/signup" className="text-grey-900 hover:text-grey-500">
           Sign Up
         </NavLink>
       </p>
