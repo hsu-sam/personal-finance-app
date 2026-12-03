@@ -1,12 +1,18 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { Icon } from "@iconify/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signupSchema, type SignupFormData } from "../../schemas/authSchemas";
+import { useSignup } from "../../hooks/useAuth";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../services/getErrorMessage";
 
 export default function SignupForm() {
+  const navigate = useNavigate();
+  const { mutate: signup, isPending } = useSignup();
+
   const {
     register,
     handleSubmit,
@@ -22,7 +28,15 @@ export default function SignupForm() {
   });
 
   const onSubmit = (data: SignupFormData) => {
-    console.log(data);
+    signup(data, {
+      onSuccess: ({ message }) => {
+        navigate("/login", { replace: true });
+        toast.success(message);
+      },
+      onError: (error) => {
+        toast.error(getErrorMessage(error));
+      },
+    });
   };
 
   return (
@@ -59,7 +73,7 @@ export default function SignupForm() {
             endIcon={<Icon icon="local:show-password" className="text-sm" />}
           />
         </div>
-        <Button className="w-full" type="submit">
+        <Button className="w-full" type="submit" isLoading={isPending}>
           Create Account
         </Button>
       </form>
