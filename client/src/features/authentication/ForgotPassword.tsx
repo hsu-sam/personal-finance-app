@@ -7,11 +7,17 @@ import {
   type ForgotPasswordFormData,
 } from "../../schemas/authSchemas";
 import { useForm } from "react-hook-form";
+import { useForgotPassword } from "../../hooks/useAuth";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../services/getErrorMessage";
 
 export default function ForgotPasswordForm() {
+  const { mutate: forgotPassword, isPending } = useForgotPassword();
+
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(forgotPasswordSchema),
@@ -21,7 +27,15 @@ export default function ForgotPasswordForm() {
   });
 
   const onSubmit = (data: ForgotPasswordFormData) => {
-    console.log(data);
+    forgotPassword(data, {
+      onSuccess: ({ message }) => {
+        toast.success(message);
+        reset();
+      },
+      onError: (error) => {
+        toast.error(getErrorMessage(error));
+      },
+    });
   };
 
   return (
@@ -42,7 +56,7 @@ export default function ForgotPasswordForm() {
             error={errors.email?.message}
           />
         </div>
-        <Button className="w-full" type="submit">
+        <Button className="w-full" type="submit" isLoading={isPending}>
           Reset Password
         </Button>
       </form>
