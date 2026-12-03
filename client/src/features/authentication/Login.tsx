@@ -1,16 +1,22 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { Icon } from "@iconify/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormData } from "../../schemas/authSchemas";
+import { useLogin } from "../../hooks/useAuth";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../services/getErrorMessage";
 
 export default function LoginForm() {
+  const navigate = useNavigate();
+  const { mutate: login, isPending } = useLogin();
+
   const {
     register,
     handleSubmit,
-    formState: { errors: isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -20,7 +26,14 @@ export default function LoginForm() {
   });
 
   const onSubmit = (data: LoginFormData) => {
-    console.log(data);
+    login(data, {
+      onSuccess: () => {
+        navigate("/home", { replace: true });
+      },
+      onError: (error) => {
+        toast.error(getErrorMessage(error));
+      },
+    });
   };
 
   return (
@@ -33,24 +46,24 @@ export default function LoginForm() {
             label="Email"
             type="email"
             {...register("email")}
-            error={isSubmitting.email?.message}
+            error={errors.email?.message}
           />
           <Input
             label="Password"
             type="password"
             endIcon={<Icon icon="local:show-password" className="text-sm" />}
             {...register("password")}
-            error={isSubmitting.password?.message}
+            error={errors.password?.message}
           />
         </div>
         <div className="flex flex-col gap-200">
           <NavLink
             to="/forgot-password"
-            className="text-grey-900 hover:text-grey-500 text-preset-4 text-start"
+            className="text-grey-900 hover:text-grey-500 text-preset-4 text-start w-fit"
           >
             Forgot Password?
           </NavLink>
-          <Button className="w-full" type="submit" variant="primary">
+          <Button className="w-full" type="submit" isLoading={isPending}>
             Login
           </Button>
         </div>
