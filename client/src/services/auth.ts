@@ -25,7 +25,7 @@ export const resetPassword = async ({
   ...body
 }: ResetPasswordPayload & { token: string }) =>
   (
-    await api.patch<MessageResponse>(
+    await api.patch<AuthResponse>(
       `/v1/users/reset-password/${encodeURIComponent(token)}`,
       body,
     )

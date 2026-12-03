@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from "react-router";
+import { useState } from "react";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { Icon } from "@iconify/react";
@@ -10,6 +11,7 @@ import toast from "react-hot-toast";
 import { getErrorMessage } from "../../services/getErrorMessage";
 
 export default function LoginForm() {
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const { mutate: login, isPending } = useLogin();
 
@@ -50,10 +52,26 @@ export default function LoginForm() {
           />
           <Input
             label="Password"
-            type="password"
-            endIcon={<Icon icon="local:show-password" className="text-sm" />}
+            type={showPassword ? "text" : "password"}
             {...register("password")}
             error={errors.password?.message}
+            endAction={
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="inline-flex cursor-pointer items-center justify-center rounded text-grey-500 hover:text-grey-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grey-900"
+              >
+                <Icon
+                  aria-hidden="true"
+                  icon={
+                    showPassword ? "local:hide-password" : "local:show-password"
+                  }
+                  className="text-sm"
+                />
+              </button>
+            }
           />
         </div>
         <div className="flex flex-col gap-200">

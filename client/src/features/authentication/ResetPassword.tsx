@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { Icon } from "@iconify/react";
@@ -7,15 +8,16 @@ import {
   type ResetPasswordFormData,
 } from "../../schemas/authSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { Navigate, NavLink, useNavigate, useParams } from "react-router";
 import { useResetPassword } from "../../hooks/useAuth";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "../../services/getErrorMessage";
 
 export default function ResetPasswordForm() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token");
+  const { token } = useParams();
   const { mutate: resetPassword, isPending } = useResetPassword();
 
   const {
@@ -36,8 +38,8 @@ export default function ResetPasswordForm() {
     resetPassword(
       { token, ...data },
       {
-        onSuccess: ({ message }) => {
-          toast.success(message);
+        onSuccess: () => {
+          toast.success("Password reset successfully. You can now log in.");
           navigate("/login", { replace: true });
         },
         onError: (error) => {
@@ -58,24 +60,69 @@ export default function ResetPasswordForm() {
         <div className="flex flex-col gap-200">
           <Input
             label="New Password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             description="Passwords must be at least 8 characters"
             {...register("password")}
             error={errors.password?.message}
-            endIcon={<Icon icon="local:show-password" className="text-sm" />}
+            endAction={
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="inline-flex cursor-pointer items-center justify-center rounded text-grey-500 hover:text-grey-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grey-900"
+              >
+                <Icon
+                  aria-hidden="true"
+                  icon={
+                    showPassword ? "local:hide-password" : "local:show-password"
+                  }
+                  className="text-sm"
+                />
+              </button>
+            }
           />
           <Input
             label="Confirm New Password"
-            type="password"
+            type={showConfirmPassword ? "text" : "password"}
             {...register("confirmPassword")}
             error={errors.confirmPassword?.message}
-            endIcon={<Icon icon="local:show-password" className="text-sm" />}
+            endAction={
+              <button
+                type="button"
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirm password"
+                    : "Show confirm password"
+                }
+                aria-pressed={showConfirmPassword}
+                onClick={() => setShowConfirmPassword((visible) => !visible)}
+                className="inline-flex cursor-pointer items-center justify-center rounded text-grey-500 hover:text-grey-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grey-900"
+              >
+                <Icon
+                  aria-hidden="true"
+                  icon={
+                    showConfirmPassword
+                      ? "local:hide-password"
+                      : "local:show-password"
+                  }
+                  className="text-sm"
+                />
+              </button>
+            }
           />
         </div>
         <Button className="w-full" type="submit" isLoading={isPending}>
           Reset Password
         </Button>
       </form>
+
+      <p className="text-preset-4 text-grey-500 justify-center flex items-center gap-100">
+        Go back to
+        <NavLink to="/login" className="text-grey-900">
+          Login
+        </NavLink>
+      </p>
     </div>
   );
 }

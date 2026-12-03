@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from "react-router";
+import { useState } from "react";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { Icon } from "@iconify/react";
@@ -10,6 +11,8 @@ import toast from "react-hot-toast";
 import { getErrorMessage } from "../../services/getErrorMessage";
 
 export default function SignupForm() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
   const { mutate: signup, isPending } = useSignup();
 
@@ -59,18 +62,56 @@ export default function SignupForm() {
           />
           <Input
             label="Create Password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             description="Passwords must be at least 8 characters"
             {...register("password")}
             error={errors.password?.message}
-            endIcon={<Icon icon="local:show-password" className="text-sm" />}
+            endAction={
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="inline-flex cursor-pointer items-center justify-center rounded text-grey-500 hover:text-grey-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grey-900"
+              >
+                <Icon
+                  aria-hidden="true"
+                  icon={
+                    showPassword ? "local:hide-password" : "local:show-password"
+                  }
+                  className="text-sm"
+                />
+              </button>
+            }
           />
           <Input
             label="Confirm Password"
-            type="password"
+            type={showConfirmPassword ? "text" : "password"}
             {...register("confirmPassword")}
             error={errors.confirmPassword?.message}
-            endIcon={<Icon icon="local:show-password" className="text-sm" />}
+            endAction={
+              <button
+                type="button"
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirm password"
+                    : "Show confirm password"
+                }
+                aria-pressed={showConfirmPassword}
+                onClick={() => setShowConfirmPassword((visible) => !visible)}
+                className="inline-flex cursor-pointer items-center justify-center rounded text-grey-500 hover:text-grey-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grey-900"
+              >
+                <Icon
+                  aria-hidden="true"
+                  icon={
+                    showConfirmPassword
+                      ? "local:hide-password"
+                      : "local:show-password"
+                  }
+                  className="text-sm"
+                />
+              </button>
+            }
           />
         </div>
         <Button className="w-full" type="submit" isLoading={isPending}>

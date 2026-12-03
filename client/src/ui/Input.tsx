@@ -29,6 +29,8 @@ interface InputProps extends Omit<
   startIcon?: ReactNode;
   /** Trailing content, e.g. a search icon */
   endIcon?: ReactNode;
+  /** Interactive trailing control, e.g. a password visibility toggle */
+  endAction?: ReactNode;
   /** Local icon name (e.g. "search"); used when startIcon isn't set */
   startIconName?: string;
   /** Local icon name (e.g. "search"); used when endIcon isn't set */
@@ -56,6 +58,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       variant = "default",
       startIcon: startIconProp,
       endIcon: endIconProp,
+      endAction,
       startIconName,
       endIconName,
       fullWidth = false,
@@ -122,7 +125,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 ? "border-red focus:border-red"
                 : "hover:border-grey-500 focus:border-grey-900",
               startIcon && "pl-500",
-              endIcon && "pr-500",
+              (endIcon || endAction) && "pr-500",
               className,
             )}
           />
@@ -130,6 +133,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {endIcon && (
             <span className="pointer-events-none absolute inset-y-0 right-250 flex items-center text-grey-900">
               {endIcon}
+            </span>
+          )}
+
+          {endAction && (
+            <span className="absolute inset-y-0 right-250 flex items-center">
+              {endAction}
             </span>
           )}
         </div>
