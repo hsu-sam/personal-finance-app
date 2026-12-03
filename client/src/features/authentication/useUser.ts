@@ -1,23 +1,16 @@
-// TODO: replace this stub with the real session lookup (API / auth provider).
-// For now a user is "signed in" when localStorage has
-// auth-user = {"role":"authenticated"}.
-type User = { role: string };
-
-function readStoredUser(): User | null {
-  try {
-    const raw = localStorage.getItem("auth-user");
-    return raw ? (JSON.parse(raw) as User) : null;
-  } catch {
-    return null;
-  }
-}
+import { useQuery } from "@tanstack/react-query";
+import { getUser } from "../../services/user";
 
 export function useUser() {
-  const user = readStoredUser();
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["user"],
+    queryFn: getUser,
+    retry: false,
+  });
 
   return {
-    isLoading: false,
     user,
-    isAuthenticated: user?.role === "authenticated",
+    isLoading,
+    isAuthenticated: !!user,
   };
 }
