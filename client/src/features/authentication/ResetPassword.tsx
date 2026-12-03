@@ -7,8 +7,17 @@ import {
   type ResetPasswordFormData,
 } from "../../schemas/authSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { useResetPassword } from "../../hooks/useAuth";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../services/getErrorMessage";
 
 export default function ResetPasswordForm() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
+  const { mutate: resetPassword, isPending } = useResetPassword();
+
   const {
     register,
     handleSubmit,
@@ -21,8 +30,21 @@ export default function ResetPasswordForm() {
     },
   });
 
+  if (!token) return <Navigate to="/forgot-password" replace />;
+
   const onSubmit = (data: ResetPasswordFormData) => {
-    console.log(data);
+    resetPassword(
+      { token, ...data },
+      {
+        onSuccess: ({ message }) => {
+          toast.success(message);
+          navigate("/login", { replace: true });
+        },
+        onError: (error) => {
+          toast.error(getErrorMessage(error));
+        },
+      },
+    );
   };
 
   return (
@@ -50,7 +72,7 @@ export default function ResetPasswordForm() {
             endIcon={<Icon icon="local:show-password" className="text-sm" />}
           />
         </div>
-        <Button className="w-full" type="submit">
+        <Button className="w-full" type="submit" isLoading={isPending}>
           Reset Password
         </Button>
       </form>
