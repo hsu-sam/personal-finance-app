@@ -24,7 +24,7 @@ const TEMPLATES_DIR = fileURLToPath(
 const transporter = isProduction
   ? nodemailer.createTransport({
       host: process.env.SENDGRID_SERVER,
-      port: 587,
+      port: 2525,
       auth: {
         user: process.env.SENDGRID_USERNAME,
         pass: process.env.SENDGRID_PASSWORD,
