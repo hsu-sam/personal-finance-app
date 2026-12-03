@@ -28,8 +28,14 @@ if (process.env.NODE_ENV === "production") {
 
 app.use(helmet());
 
-// The client runs on its own origin and needs to send the auth cookie.
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+// CLIENT_URL is used for email links; CORS_ORIGINS adds other allowed clients.
+const allowedClientOrigins = [
+  process.env.CLIENT_URL,
+  ...(process.env.CORS_ORIGINS?.split(",").map((origin) => origin.trim()) ??
+    []),
+].filter((origin): origin is string => Boolean(origin));
+
+app.use(cors({ origin: allowedClientOrigins, credentials: true }));
 
 // Development logging
 if (process.env.NODE_ENV === "development") {
