@@ -5,6 +5,7 @@ import {
   logout,
   resetPassword,
   signup,
+  verifyEmail,
 } from "../services/auth";
 
 export const useSignup = () => useMutation({ mutationFn: signup });
@@ -36,3 +37,5 @@ export const useForgotPassword = () =>
 
 export const useResetPassword = () =>
   useMutation({ mutationFn: resetPassword });
+
+export const useVerifyEmail = () => useMutation({ mutationFn: verifyEmail });

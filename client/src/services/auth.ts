@@ -30,3 +30,10 @@ export const resetPassword = async ({
       body,
     )
   ).data;
+
+export const verifyEmail = async (token: string) =>
+  (
+    await api.patch<AuthResponse>(
+      `/v1/users/verify-email/${encodeURIComponent(token)}`,
+    )
+  ).data;

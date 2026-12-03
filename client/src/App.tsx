@@ -11,6 +11,7 @@ import TransactionView from "./pages/TransactionView";
 import ProtectedRoute from "./ui/ProtectedRoute";
 import ForgotPassword from "./pages/ForgotPasswordView";
 import ResetPassword from "./pages/ResetPasswordView";
+import VerifyEmail from "./features/authentication/VerifyEmail";
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
           <Route path="signup" element={<SignupView />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="reset-password" element={<ResetPassword />} />
+          <Route path="verify-email/:token" element={<VerifyEmail />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
