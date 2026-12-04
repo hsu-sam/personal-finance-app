@@ -36,7 +36,13 @@ export const potPaths: OpenAPIV3.PathsObject = {
         200: json(
           "All pots",
           dataBody(
-            { pots: { type: "array", items: ref("Pot") } },
+            {
+              pots: { type: "array", items: ref("Pot") },
+              total_saved: {
+                type: "number",
+                description: "Sum of the user's saved amounts across all pots.",
+              },
+            },
             { results: { type: "integer" } },
           ),
         ),

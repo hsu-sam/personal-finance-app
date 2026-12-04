@@ -21,11 +21,12 @@ const parseAmount = (amount: unknown): number => {
 
 export const getAllPots = catchAsync(async (req, res) => {
   const pots = await Pot.find({ user: req.user._id });
+  const total_saved = pots.reduce((sum, pot) => addCents(sum, pot.total), 0);
 
   res.status(200).json({
     status: "success",
     results: pots.length,
-    data: { pots },
+    data: { pots, total_saved },
   });
 });
 

@@ -11,7 +11,8 @@ export interface PotsResponse {
   status: "success" | "fail";
   results: number;
   data: {
-    pots: Pots;
+    pots: Pots[];
+    total_saved: number;
   };
 }
 
