@@ -1,3 +1,5 @@
+import Dashboard from "../features/Dashboard";
+
 export default function HomeView() {
   return (
     <div className="flex flex-col gap-400">
@@ -5,7 +7,7 @@ export default function HomeView() {
         <h1 className="text-preset-1">Overview</h1>
       </header>
 
-      <div className="h-screen w-full bg-army-green"></div>
+      <Dashboard />
     </div>
   );
 }
