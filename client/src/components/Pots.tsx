@@ -3,9 +3,10 @@ import { ActionSelect } from "../ui/ActionSelect";
 import { useState } from "react";
 import EditPotModal from "./modals/EditPotModal";
 import { usePots } from "../hooks/usePots";
+import type { Pots as Pot } from "../types/pots";
 
 export default function Pots() {
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingPot, setEditingPot] = useState<Pot | null>(null);
   const { data: pots } = usePots();
 
   return (
@@ -26,7 +27,7 @@ export default function Pots() {
             <ActionSelect
               ariaLabel="Pot actions"
               actions={[
-                { label: "Edit Pot", onSelect: () => setIsEditOpen(true) },
+                { label: "Edit Pot", onSelect: () => setEditingPot(pot) },
                 {
                   label: "Delete Pot",
                   onSelect: () => {},
@@ -74,7 +75,14 @@ export default function Pots() {
           </div>
         </div>
       ))}
-      <EditPotModal isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} />
+      {editingPot && (
+        <EditPotModal
+          key={editingPot._id}
+          isOpen
+          onClose={() => setEditingPot(null)}
+          pot={editingPot}
+        />
+      )}
     </>
   );
 }
