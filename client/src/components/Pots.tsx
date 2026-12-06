@@ -4,9 +4,11 @@ import { useState } from "react";
 import EditPotModal from "./modals/EditPotModal";
 import { usePots } from "../hooks/usePots";
 import type { Pots as Pot } from "../types/pots";
+import DeletePotModal from "./modals/DeletePotModal";
 
 export default function Pots() {
   const [editingPot, setEditingPot] = useState<Pot | null>(null);
+  const [deletingPot, setDeletingPot] = useState<Pot | null>(null);
   const { data: pots } = usePots();
 
   return (
@@ -30,7 +32,7 @@ export default function Pots() {
                 { label: "Edit Pot", onSelect: () => setEditingPot(pot) },
                 {
                   label: "Delete Pot",
-                  onSelect: () => {},
+                  onSelect: () => setDeletingPot(pot),
                   destructive: true,
                   separatorBefore: true,
                 },
@@ -81,6 +83,13 @@ export default function Pots() {
           isOpen
           onClose={() => setEditingPot(null)}
           pot={editingPot}
+        />
+      )}
+      {deletingPot && (
+        <DeletePotModal
+          isOpen
+          onClose={() => setDeletingPot(null)}
+          pot={deletingPot}
         />
       )}
     </>

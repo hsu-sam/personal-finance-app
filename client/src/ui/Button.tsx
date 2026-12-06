@@ -13,6 +13,7 @@ interface ButtonProps {
   size?: ButtonSize;
   isLoading?: boolean;
   fullWidth?: boolean;
+  showDefaultEndIcon?: boolean;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   /** Local icon name (e.g. "pot"); used when startIcon isn't set */
@@ -71,6 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size = "md",
       isLoading = false,
       fullWidth = false,
+      showDefaultEndIcon = true,
       startIcon: startIconProp,
       endIcon: endIconProp,
       startIconName,
@@ -136,7 +138,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             {startIcon}
             <span>{children}</span>
             {/* Tertiary shows the caret by default, matching the design */}
-            {endIcon || (isTertiary ? <CaretRight /> : null)}
+            {endIcon ||
+              (isTertiary && showDefaultEndIcon ? <CaretRight /> : null)}
           </>
         )}
       </HeadlessButton>
