@@ -57,7 +57,7 @@ export default function WithdrawPotModal({
       isOpen={isOpen}
       onClose={onClose}
       title={`Withdraw from  ‘${pot.name}’?`}
-      description="Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Phasellus  hendrerit. Pellentesque aliquet nibh nec urna. In nisi neque, aliquet."
+      description="Withdraw money from your pot and return it to your balance."
     >
       <div className="flex flex-col gap-3.25">
         <div

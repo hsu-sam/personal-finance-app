@@ -57,7 +57,7 @@ export default function DepositPotModal({
       isOpen={isOpen}
       onClose={onClose}
       title={`Add to  ‘${pot.name}’?`}
-      description="Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Phasellus  hendrerit. Pellentesque aliquet nibh nec urna. In nisi neque, aliquet."
+      description="Add money to your pot to keep it growing."
     >
       <div className="flex flex-col gap-3.25">
         <div
