@@ -5,10 +5,15 @@ import EditPotModal from "./modals/EditPotModal";
 import { usePots } from "../hooks/usePots";
 import type { Pots as Pot } from "../types/pots";
 import DeletePotModal from "./modals/DeletePotModal";
+import WithdrawPotModal from "./modals/WithdrawPotModal";
+import DepositPotModal from "./modals/DepositPotModal";
 
 export default function Pots() {
   const [editingPot, setEditingPot] = useState<Pot | null>(null);
   const [deletingPot, setDeletingPot] = useState<Pot | null>(null);
+  const [openingDepositPot, setIsOpenDepositPot] = useState<Pot | null>(null);
+  const [openingWithdrawPot, setIsOpenWithdrawPot] = useState<Pot | null>(null);
+
   const { data: pots } = usePots();
 
   return (
@@ -68,10 +73,18 @@ export default function Pots() {
             </div>
           </div>
           <div className="flex items-center gap-200">
-            <Button variant="secondary" className="w-full">
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => setIsOpenDepositPot(pot)}
+            >
               + Add Money
             </Button>
-            <Button variant="secondary" className="w-full">
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={() => setIsOpenWithdrawPot(pot)}
+            >
               Withdraw
             </Button>
           </div>
@@ -90,6 +103,21 @@ export default function Pots() {
           isOpen
           onClose={() => setDeletingPot(null)}
           pot={deletingPot}
+        />
+      )}
+
+      {openingDepositPot && (
+        <DepositPotModal
+          isOpen
+          onClose={() => setIsOpenDepositPot(null)}
+          pot={openingDepositPot}
+        />
+      )}
+      {openingWithdrawPot && (
+        <WithdrawPotModal
+          isOpen
+          onClose={() => setIsOpenWithdrawPot(null)}
+          pot={openingWithdrawPot}
         />
       )}
     </>

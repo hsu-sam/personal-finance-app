@@ -1,8 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createPots, deletePot, getPots, updatePot } from "../services/pots";
-import type { PotPayload } from "../types/pots";
+import {
+  createPots,
+  deletePot,
+  depositPot,
+  getPots,
+  updatePot,
+  withdrawPot,
+} from "../services/pots";
+import type { PotPayload, TransferPotPayload } from "../types/pots";
 
 type EditPotValues = { id: string; body: Partial<PotPayload> };
+type TransferPotValue = { id: string; body: Required<TransferPotPayload> };
 
 export const usePots = () => useQuery({ queryKey: ["pots"], queryFn: getPots });
 
@@ -29,6 +37,24 @@ export const useDeletePot = () => {
 
   return useMutation({
     mutationFn: deletePot,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pots"] }),
+  });
+};
+
+export const useDepositPot = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, body }: TransferPotValue) => depositPot(id, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pots"] }),
+  });
+};
+
+export const useWithdrawPot = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, body }: TransferPotValue) => withdrawPot(id, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pots"] }),
   });
 };

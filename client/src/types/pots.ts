@@ -31,6 +31,6 @@ export interface PotPayload {
   theme: string;
 }
 
-export interface PotDepositPayload {
-  amount: number;
+export interface TransferPotPayload {
+  amount: number | null;
 }
