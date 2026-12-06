@@ -1,15 +1,18 @@
 import { NavLink } from "react-router";
 import { useSummary } from "../hooks/useDashboard";
 import { Icon } from "@iconify/react";
-// import { usePots } from "../hooks/usePots";
+import { usePots } from "../hooks/usePots";
+
+const MAX_POTS = 4;
 
 export default function Dashboard() {
   const { data } = useSummary();
-  //   const { data: pots } = usePots();
+  const { data: pots } = usePots();
 
+  const visiblePots = pots?.pots.slice(0, MAX_POTS);
   return (
     <div className="flex flex-col gap-400">
-      <div className="flex  gap-300">
+      <div className="flex gap-300">
         <div className="bg-grey-900 p-300 rounded-xl w-full flex flex-col gap-150 text-white">
           <p className="text-preset-4">Current Balance</p>
           <p className="text-preset-1">$4,836.00</p>
@@ -21,13 +24,13 @@ export default function Dashboard() {
         </div>
 
         <div className="bg-white p-300 rounded-xl w-full flex flex-col gap-150">
-          <p className="text-preset-4">Income</p>
+          <p className="text-preset-4">Expenses</p>
           <p className="text-preset-1">${data?.summary?.expenses}</p>
         </div>
       </div>
 
       <div className="flex flex-col lg:flex-row lg:items-start gap-300">
-        <div className=" flex flex-col gap-300 min-w-152w-full">
+        <div className=" flex flex-col gap-300 min-w-152 w-full">
           <div className="bg-white flex flex-col gap-300 p-400 rounded-xl">
             <div className="flex items-center justify-between">
               <p className="text-preset-2">Pots</p>
@@ -44,18 +47,23 @@ export default function Dashboard() {
                 <Icon icon="local:pot" fontSize={40} />
                 <div className="flex flex-col gap-150">
                   <p className="text-preset-4">Total Saved</p>
-                  <p className="text-preset-1">$850</p>
+                  <p className="text-preset-1">${pots?.total_saved}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 content-between gap-300 flex-1 ">
-                <div className="flex gap-200 w-full">
-                  <div className="w-[4px] bg-green min-h-10.75 rounded-lg"></div>
-                  <div className="flex flex-col gap-[4px]">
-                    <p className="text-preset-5 text-grey-500">Spent</p>
-                    <p className="text-preset-4-bold">$15.00</p>
+                {visiblePots?.map((pot) => (
+                  <div key={pot._id} className="flex gap-200 w-full">
+                    <div
+                      className="w-[4px] min-h-10.75 rounded-lg"
+                      style={{ backgroundColor: pot.theme }}
+                    ></div>
+                    <div className="flex flex-col gap-[4px]">
+                      <p className="text-preset-5 text-grey-500">{pot.name}</p>
+                      <p className="text-preset-4-bold">${pot.total}</p>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>

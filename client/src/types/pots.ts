@@ -10,6 +10,7 @@ export interface Pots {
 export interface PotsResponse {
   status: "success" | "fail";
   results: number;
+  total_saved: number;
   data: {
     pots: Pots[];
     total_saved: number;
