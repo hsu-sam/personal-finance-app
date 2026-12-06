@@ -2,6 +2,7 @@ import { api } from "./lib";
 import type {
   PotPayload,
   PotDepositPayload,
+  PotResponse,
   PotsResponse,
 } from "../types/pots";
 
@@ -9,7 +10,7 @@ export const getPots = async () =>
   (await api.get<PotsResponse>("/v1/pots")).data.data;
 
 export const createPots = async (body: PotPayload) =>
-  (await api.post<PotsResponse>("/v1/pots", body)).data;
+  (await api.post<PotResponse>("/v1/pots", body)).data;
 
 export const updatePot = async (id: string, body: Partial<PotPayload>) =>
   (await api.patch<PotsResponse>(`/v1/pots/${id}`, body)).data;

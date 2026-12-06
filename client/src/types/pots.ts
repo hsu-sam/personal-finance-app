@@ -18,6 +18,13 @@ export interface PotsResponse {
   };
 }
 
+export interface PotResponse {
+  status: "success" | "fail";
+  data: {
+    pot: Pots;
+  };
+}
+
 export interface PotPayload {
   name: string;
   target: number;

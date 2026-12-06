@@ -2,19 +2,53 @@ import Modal from "../../ui/Modal";
 import { Input } from "../../ui/Input";
 import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
-import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { potSchema, type PotFormData } from "../../schemas/potSchemas";
+import { useCreatePot } from "../../hooks/usePots";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../services/getErrorMessage";
+import { THEMES } from "../../utils/theme";
 
-interface AddBudgetModalProps {
+interface AddPotModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-export default function AddPotModal({ isOpen, onClose }: AddBudgetModalProps) {
-  const [selectedAction, setSelectedAction] = useState("green");
-  const options = [
-    { color: "#277C78", value: "green", label: "Green" },
-    { color: "#F2CDAC", value: "yellow", label: "Yellow" },
-  ];
+const options = Object.entries(THEMES).map(([label, color]) => ({
+  color,
+  value: color,
+  label,
+}));
+
+export default function AddPotModal({ isOpen, onClose }: AddPotModalProps) {
+  const { mutate: createPot, isPending } = useCreatePot();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors },
+  } = useForm<PotFormData>({
+    resolver: zodResolver(potSchema),
+    defaultValues: {
+      name: "",
+      theme: THEMES.Green,
+    },
+  });
+
+  const onSubmit = (data: PotFormData) => {
+    createPot(data, {
+      onSuccess: () => {
+        toast.success("Pot created successfully.");
+        reset();
+        onClose();
+      },
+      onError: (error) => {
+        toast.error(getErrorMessage(error));
+      },
+    });
+  };
 
   return (
     <Modal
@@ -23,24 +57,44 @@ export default function AddPotModal({ isOpen, onClose }: AddBudgetModalProps) {
       title="Add New Pot"
       description="Create a pot to set savings targets. These can help keep you on track as you save for special purchases."
     >
-      <Input
-        label="Pot Name"
-        placeholder="e.g. Rainy Days"
-        description="30 characters left"
-      />
-      <Input
-        label="Target"
-        placeholder="e.g. 2000"
-        startIcon="$"
-        type="number"
-      />
-      <Dropdown
-        label="Theme"
-        options={options}
-        value={selectedAction}
-        onChange={setSelectedAction}
-      />
-      <Button>Add Budget</Button>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-200">
+        <Input
+          label="Pot Name"
+          placeholder="e.g. Rainy Days"
+          description="30 characters left"
+          {...register("name")}
+          error={errors.name?.message}
+        />
+        <Input
+          label="Target"
+          placeholder="e.g. 2000"
+          startIcon="$"
+          type="number"
+          {...register("target", { valueAsNumber: true })}
+          error={errors.target?.message}
+        />
+        <Controller
+          control={control}
+          name="theme"
+          render={({ field }) => (
+            <Dropdown
+              label="Theme"
+              options={options}
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.theme?.message}
+            />
+          )}
+        />
+        <Button
+          type="submit"
+          className="w-full"
+          isLoading={isPending}
+          disabled={isPending}
+        >
+          Add Pot
+        </Button>
+      </form>
     </Modal>
   );
 }
