@@ -35,8 +35,12 @@ const potSchema = new mongoose.Schema(
       required: [true, "Theme is required"],
     },
   },
-  { toJSON: { versionKey: false } },
+  { id: false, toJSON: { versionKey: false, virtuals: true } },
 );
+
+potSchema.virtual("progression").get(function () {
+  return Number(((this.total / this.target) * 100).toFixed(2));
+});
 
 // The design marks a theme as "Already used" once a pot has it.
 potSchema.index({ user: 1, theme: 1 }, { unique: true });

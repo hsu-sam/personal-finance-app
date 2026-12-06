@@ -4,6 +4,7 @@ export interface Pots {
   name: string;
   target: number;
   total: number;
+  progression: number;
   theme: string;
 }
 

@@ -140,7 +140,15 @@ export const schemas: Record<string, Schema> = {
 
   Pot: {
     type: "object",
-    required: ["_id", "user", "name", "target", "total", "theme"],
+    required: [
+      "_id",
+      "user",
+      "name",
+      "target",
+      "total",
+      "progression",
+      "theme",
+    ],
     properties: {
       _id: ref("ObjectId"),
       user: ref("ObjectId"),
@@ -148,6 +156,9 @@ export const schemas: Record<string, Schema> = {
       target: money("Savings goal, greater than zero."),
       total: money(
         "Money saved in the pot. Never negative; may exceed the target.",
+      ),
+      progression: money(
+        "Percentage of the target saved, rounded to two decimal places. Can exceed 100.",
       ),
       theme: ref("ThemeColor"),
     },
@@ -157,6 +168,7 @@ export const schemas: Record<string, Schema> = {
       name: "Savings",
       target: 2000,
       total: 159,
+      progression: 7.95,
       theme: "#277C78",
     },
   },
