@@ -125,13 +125,9 @@ export const schemas: Record<string, Schema> = {
       notifications: {
         type: "object",
         properties: {
-          email: { type: "boolean" },
-          whatsapp: {
-            type: "object",
-            properties: {
-              enabled: { type: "boolean" },
-              phone: { type: "string", example: "+2348012345678" },
-            },
+          email: {
+            type: "boolean",
+            description: "Email renewal reminders",
           },
         },
       },
@@ -144,7 +140,7 @@ export const schemas: Record<string, Schema> = {
       balance: 4836,
       isVerified: true,
       timezone: "Africa/Lagos",
-      notifications: { email: true, whatsapp: { enabled: false } },
+      notifications: { email: true },
     },
   },
 

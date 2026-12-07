@@ -95,7 +95,7 @@ function GetStarted({
     },
     {
       title: "Get warned before the charge",
-      text: "Email reminders are on. Add WhatsApp or change them any time.",
+      text: "Email reminders are on. Turn them off any time.",
       action: (
         <NavLink to="/settings" className="step-action">
           Reminder settings

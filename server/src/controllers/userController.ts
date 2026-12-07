@@ -20,45 +20,15 @@ const optionalBoolean = (value: unknown, name: string): boolean | undefined => {
   return value;
 };
 
-/**
- * Reminder channels. A WhatsApp number is only kept when the user gives one;
- * turning WhatsApp on needs a number, saved now or before.
- */
+/** Turns email renewal reminders on or off. */
 export const updateNotifications = catchAsync(async (req, res) => {
-  const body = (req.body ?? {}) as {
-    email?: unknown;
-    whatsapp?: { enabled?: unknown; phone?: unknown };
-  };
+  const body = (req.body ?? {}) as { email?: unknown };
   const email = optionalBoolean(body.email, "email");
-  const enabled = optionalBoolean(body.whatsapp?.enabled, "whatsapp.enabled");
-  const phone = body.whatsapp?.phone;
-  if (phone !== undefined && phone !== null && typeof phone !== "string") {
-    throw new AppError("whatsapp.phone must be text", 400);
-  }
-
-  const current = req.user.notifications.whatsapp;
-  const nextPhone = phone === undefined ? current.phone : phone || undefined;
-  if ((enabled ?? current.enabled) && !nextPhone) {
-    throw new AppError(
-      "Add a WhatsApp number to turn WhatsApp reminders on",
-      400,
-    );
-  }
+  if (email === undefined) throw new AppError("email is required", 400);
 
   const user = await User.findByIdAndUpdate(
     req.user._id,
-    {
-      $set: {
-        ...(email !== undefined && { "notifications.email": email }),
-        ...(enabled !== undefined && {
-          "notifications.whatsapp.enabled": enabled,
-        }),
-        ...(phone && { "notifications.whatsapp.phone": phone }),
-      },
-      ...(phone === null || phone === ""
-        ? { $unset: { "notifications.whatsapp.phone": 1 } }
-        : {}),
-    },
+    { $set: { "notifications.email": email } },
     { returnDocument: "after", runValidators: true },
   ).orFail();
 

@@ -63,3 +63,13 @@ export const addMonths = (
   const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   return new Date(Date.UTC(year, month, Math.min(anchorDay, lastDay)));
 };
+
+/** The hour of the day (0–23) `instant` falls on in `timezone`. */
+export const localHour = (instant: Date, timezone: string): number =>
+  Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone,
+      hour: "numeric",
+      hourCycle: "h23",
+    }).format(instant),
+  );

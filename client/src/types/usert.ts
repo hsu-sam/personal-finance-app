@@ -5,10 +5,7 @@ export interface User {
   balance: number;
   isVerified: boolean;
   timezone: string;
-  notifications: {
-    email: boolean;
-    whatsapp: { enabled: boolean; phone?: string };
-  };
+  notifications: { email: boolean };
 }
 
 export interface MeResponse {

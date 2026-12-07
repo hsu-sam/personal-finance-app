@@ -13,7 +13,12 @@ type EmailOptions = {
   html: string;
 };
 
-type Template = "verifyEmail" | "passwordReset" | "welcome" | "passwordChanged";
+type Template =
+  | "verifyEmail"
+  | "passwordReset"
+  | "welcome"
+  | "passwordChanged"
+  | "renewalReminder";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -56,7 +61,7 @@ export const sendEmail = async ({
 
 export const renderTemplate = (
   template: Template,
-  locals: Record<string, string>,
+  locals: Record<string, unknown>,
 ): { html: string; text: string } => {
   const html = pug.renderFile(path.join(TEMPLATES_DIR, `${template}.pug`), {
     ...locals,
@@ -76,7 +81,7 @@ const sendTemplate = (
   template: Template,
   subject: string,
   user: Recipient,
-  locals: Record<string, string> = {},
+  locals: Record<string, unknown> = {},
 ) =>
   sendEmail({
     to: user.email,
@@ -107,3 +112,17 @@ export const sendPasswordChangedEmail = (user: Recipient) =>
       timeZone: "UTC",
     }).format(new Date())} UTC`,
   });
+
+export type ReminderEmailItem = {
+  name: string;
+  amount: string;
+  when: string;
+  date: string;
+  trialEnds: boolean;
+};
+
+export const sendReminderEmail = (
+  user: Recipient,
+  subject: string,
+  items: ReminderEmailItem[],
+) => sendTemplate("renewalReminder", subject, user, { items });

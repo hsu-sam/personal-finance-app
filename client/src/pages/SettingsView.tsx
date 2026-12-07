@@ -6,9 +6,6 @@ import { useUpdateNotifications } from "../hooks/useNotifications";
 import { getErrorMessage } from "../services/getErrorMessage";
 import type { User } from "../types/usert";
 import { Button } from "../ui/Button";
-import { Input } from "../ui/Input";
-
-const PHONE = /^\+[1-9]\d{7,14}$/;
 
 function Toggle({
   label,
@@ -55,26 +52,14 @@ function Toggle({
 
 function NotificationSettings({ user }: { user: User }) {
   const [email, setEmail] = useState(user.notifications.email);
-  const [whatsapp, setWhatsapp] = useState(user.notifications.whatsapp.enabled);
-  const [phone, setPhone] = useState(user.notifications.whatsapp.phone ?? "");
-  const [phoneError, setPhoneError] = useState<string>();
   const { mutate: save, isPending } = useUpdateNotifications();
 
-  const cleanPhone = phone.replace(/[\s()-]/g, "");
-  const isDirty =
-    email !== user.notifications.email ||
-    whatsapp !== user.notifications.whatsapp.enabled ||
-    cleanPhone !== (user.notifications.whatsapp.phone ?? "");
+  const isDirty = email !== user.notifications.email;
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (whatsapp && !PHONE.test(cleanPhone)) {
-      setPhoneError("Use the international format, e.g. +2348012345678");
-      return;
-    }
-    setPhoneError(undefined);
     save(
-      { email, whatsapp: { enabled: whatsapp, phone: cleanPhone } },
+      { email },
       {
         onSuccess: () => toast.success("Reminder settings saved."),
         onError: (error) => toast.error(getErrorMessage(error)),
@@ -101,26 +86,6 @@ function NotificationSettings({ user }: { user: User }) {
         checked={email}
         onChange={setEmail}
       />
-      <div className="h-px bg-grey-100" />
-      <Toggle
-        label="WhatsApp"
-        description="Optional. Only used for reminders."
-        checked={whatsapp}
-        onChange={setWhatsapp}
-      />
-      {whatsapp && (
-        <Input
-          label="WhatsApp number"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="+2348012345678"
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          error={phoneError}
-          description="Include the country code."
-        />
-      )}
 
       <Button
         type="submit"

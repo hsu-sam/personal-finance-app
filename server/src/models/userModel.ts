@@ -13,10 +13,7 @@ export interface IUser {
   password: string;
   confirmPassword?: string;
   timezone: string;
-  notifications: {
-    email: boolean;
-    whatsapp: { enabled: boolean; phone?: string };
-  };
+  notifications: { email: boolean };
   isVerified: boolean;
   passwordChangedAt?: Date;
   emailVerificationToken?: string;
@@ -81,17 +78,6 @@ const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>(
     },
     notifications: {
       email: { type: Boolean, default: true },
-      whatsapp: {
-        enabled: { type: Boolean, default: false },
-        phone: {
-          type: String,
-          trim: true,
-          match: [
-            /^\+[1-9]\d{7,14}$/,
-            "Use the international format, e.g. +2348012345678",
-          ],
-        },
-      },
     },
     isVerified: {
       type: Boolean,
@@ -113,6 +99,9 @@ const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>(
         delete user.__v;
         // Older accounts stored a balance; it is now calculated per request.
         delete (user as { balance?: number }).balance;
+        // Accounts that tried WhatsApp reminders before they were removed.
+        delete (user.notifications as { whatsapp?: unknown } | undefined)
+          ?.whatsapp;
         return user;
       },
     },

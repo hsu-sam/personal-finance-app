@@ -285,25 +285,15 @@ export const userPaths: OpenAPIV3.PathsObject = {
     patch: {
       operationId: "updateNotifications",
       tags,
-      summary: "Choose how renewal reminders arrive",
-      description:
-        "Send only what changes. WhatsApp needs a number in international format; send an empty phone to remove it (WhatsApp must then be off).",
+      summary: "Turn email renewal reminders on or off",
       security: authenticated,
       requestBody: jsonBody(
         {
           type: "object",
-          properties: {
-            email: { type: "boolean" },
-            whatsapp: {
-              type: "object",
-              properties: {
-                enabled: { type: "boolean" },
-                phone: { type: "string", example: "+2348012345678" },
-              },
-            },
-          },
+          required: ["email"],
+          properties: { email: { type: "boolean" } },
         },
-        { email: true, whatsapp: { enabled: true, phone: "+2348012345678" } },
+        { email: false },
       ),
       responses: {
         200: json("The updated user", dataBody({ user: ref("User") })),

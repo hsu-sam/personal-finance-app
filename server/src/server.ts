@@ -1,5 +1,6 @@
 import "dotenv/config";
 import app from "./app.js";
+import { startReminderSchedule } from "./services/reminderService.js";
 import { connectDB } from "./utils/db.js";
 
 const REQUIRED_ENV = [
@@ -48,6 +49,8 @@ async function startServer(): Promise<void> {
   app.listen(port, () => {
     console.log(`Server listening on port ${port}`);
   });
+
+  startReminderSchedule();
 }
 
 startServer().catch((error: unknown) => {

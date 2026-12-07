@@ -4,10 +4,7 @@ import { api } from "./lib";
 export const getUser = async () =>
   (await api.get<MeResponse>("/v1/users/me")).data.data.user;
 
-export type NotificationsPayload = {
-  email?: boolean;
-  whatsapp?: { enabled?: boolean; phone?: string };
-};
+export type NotificationsPayload = { email: boolean };
 
 export const updateNotifications = async (body: NotificationsPayload) =>
   (
