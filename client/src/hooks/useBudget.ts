@@ -21,7 +21,7 @@ export const useCreateBudget = () => {
   });
 };
 
-export const useEditPot = () => {
+export const useEditBudget = () => {
   const queryClient = useQueryClient();
 
   return useMutation({

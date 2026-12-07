@@ -6,9 +6,10 @@ import { useGetBudgets } from "../hooks/useBudget";
 import { formatDate } from "../utils/date";
 import { NavLink } from "react-router";
 import BudgetSummary from "./BudgetSummary";
+import type { Budgets as Budget } from "../types/budget";
 
 export default function Budgets() {
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const { data: budgets } = useGetBudgets();
 
   return (
@@ -37,7 +38,10 @@ export default function Budgets() {
               <ActionSelect
                 ariaLabel="Budget actions"
                 actions={[
-                  { label: "Edit Budget", onSelect: () => setIsEditOpen(true) },
+                  {
+                    label: "Edit Budget",
+                    onSelect: () => setEditingBudget(budget),
+                  },
                   {
                     label: "Delete Budget",
                     onSelect: () => {},
@@ -139,10 +143,14 @@ export default function Budgets() {
           </div>
         ))}
       </div>
-      <EditBudgetModal
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-      />
+      {editingBudget && (
+        <EditBudgetModal
+          key={editingBudget._id}
+          isOpen
+          onClose={() => setEditingBudget(null)}
+          budget={editingBudget}
+        />
+      )}
     </div>
   );
 }
