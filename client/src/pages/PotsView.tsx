@@ -13,9 +13,7 @@ export default function PotsView() {
         <Button onClick={() => setIsModalOpen(true)}>+ Add New Pot</Button>
       </header>
 
-      <div className="flex flex-col md:flex-row md:flex-wrap gap-300 ">
-        <Pots />
-      </div>
+      <Pots />
 
       <AddPotModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>

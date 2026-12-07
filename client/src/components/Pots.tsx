@@ -18,78 +18,80 @@ export default function Pots() {
 
   return (
     <>
-      {pots?.pots.map((pot) => (
-        <div
-          key={pot._id}
-          className="flex flex-col gap-400 p-300 bg-white rounded-xl max-w-127.5 w-full"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-200">
-              <div
-                className="w-4 h-4 rounded-full"
-                style={{ backgroundColor: pot.theme }}
-              ></div>
-              <h2 className="text-preset-2">{pot.name}</h2>
-            </div>
-            <ActionSelect
-              ariaLabel="Pot actions"
-              actions={[
-                { label: "Edit Pot", onSelect: () => setEditingPot(pot) },
-                {
-                  label: "Delete Pot",
-                  onSelect: () => setDeletingPot(pot),
-                  destructive: true,
-                  separatorBefore: true,
-                },
-              ]}
-            />
-          </div>
-          <div className="flex flex-col gap-200">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-300 ">
+        {pots?.pots.map((pot) => (
+          <div
+            key={pot._id}
+            className="flex flex-col gap-400 p-300 bg-white rounded-xl  w-full"
+          >
             <div className="flex items-center justify-between">
-              <p className="text-preset-4 text-grey-500">Total Saved</p>
-              <p className="text-preset-1">${pot.total}</p>
-            </div>
-            <div className="flex flex-col gap-3.25">
-              <div
-                className="h-2 w-full overflow-hidden rounded-sm bg-beige-100"
-                role="progressbar"
-                aria-label={`${pot.name} savings progress`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.min(pot.progression, 100)}
-              >
+              <div className="flex items-center gap-200">
                 <div
-                  className="h-full rounded-sm"
-                  style={{
-                    width: `${Math.min(pot.progression, 100)}%`,
-                    backgroundColor: pot.theme,
-                  }}
-                />
+                  className="w-4 h-4 rounded-full"
+                  style={{ backgroundColor: pot.theme }}
+                ></div>
+                <h2 className="text-preset-2">{pot.name}</h2>
               </div>
+              <ActionSelect
+                ariaLabel="Pot actions"
+                actions={[
+                  { label: "Edit Pot", onSelect: () => setEditingPot(pot) },
+                  {
+                    label: "Delete Pot",
+                    onSelect: () => setDeletingPot(pot),
+                    destructive: true,
+                    separatorBefore: true,
+                  },
+                ]}
+              />
+            </div>
+            <div className="flex flex-col gap-200">
               <div className="flex items-center justify-between">
-                <p className="text-preset-5-bold">{pot.progression}%</p>
-                <p className="text-preset-5">Target of ${pot.target}</p>
+                <p className="text-preset-4 text-grey-500">Total Saved</p>
+                <p className="text-preset-1">${pot.total}</p>
+              </div>
+              <div className="flex flex-col gap-3.25">
+                <div
+                  className="h-2 w-full overflow-hidden rounded-sm bg-beige-100"
+                  role="progressbar"
+                  aria-label={`${pot.name} savings progress`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.min(pot.progression, 100)}
+                >
+                  <div
+                    className="h-full rounded-sm"
+                    style={{
+                      width: `${Math.min(pot.progression, 100)}%`,
+                      backgroundColor: pot.theme,
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <p className="text-preset-5-bold">{pot.progression}%</p>
+                  <p className="text-preset-5">Target of ${pot.target}</p>
+                </div>
               </div>
             </div>
+            <div className="flex items-center gap-200">
+              <Button
+                variant="secondary"
+                className="w-full"
+                onClick={() => setIsOpenDepositPot(pot)}
+              >
+                + Add Money
+              </Button>
+              <Button
+                variant="secondary"
+                className="w-full"
+                onClick={() => setIsOpenWithdrawPot(pot)}
+              >
+                Withdraw
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center gap-200">
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => setIsOpenDepositPot(pot)}
-            >
-              + Add Money
-            </Button>
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => setIsOpenWithdrawPot(pot)}
-            >
-              Withdraw
-            </Button>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
       {editingPot && (
         <EditPotModal
           key={editingPot._id}
