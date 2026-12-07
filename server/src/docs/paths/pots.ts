@@ -107,7 +107,7 @@ export const potPaths: OpenAPIV3.PathsObject = {
       security,
       summary: "Delete a pot",
       description:
-        "Returns everything in the pot to the user's balance, in one transaction.",
+        "Everything in the pot returns to the user's balance, which is calculated as transactions minus pot totals.",
       responses: {
         204: { description: "Deleted" },
         400: errorRef("ValidationError"),
@@ -125,7 +125,7 @@ export const potPaths: OpenAPIV3.PathsObject = {
       security,
       summary: "Add money to a pot",
       description:
-        "Moves the amount from the user's balance into the pot, in one transaction.",
+        "Moves the amount from the user's balance into the pot. Fails if the calculated balance is too low.",
       requestBody: amountBody,
       responses: {
         200: potWithBalance,
@@ -146,8 +146,7 @@ export const potPaths: OpenAPIV3.PathsObject = {
       tags,
       security,
       summary: "Withdraw money from a pot",
-      description:
-        "Moves the amount from the pot back to the user's balance, in one transaction.",
+      description: "Moves the amount from the pot back to the user's balance.",
       requestBody: amountBody,
       responses: {
         200: potWithBalance,

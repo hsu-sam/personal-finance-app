@@ -13,7 +13,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,js,json,md,yml,yaml}\"",
     "prepare": "cd .. && husky server/.husky",
-    "commitlint": "commitlint --edit"
+    "commitlint": "commitlint --edit",
+    "migrate:balance": "tsx src/scripts/migrateBalance.ts"
   },
   "keywords": [],
   "author": "Samuel Hounsou",

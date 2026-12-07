@@ -1,6 +1,7 @@
 import type { CookieOptions, RequestHandler, Response } from "express";
 import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
 import User, { hashToken, type UserDocument } from "../models/userModel.js";
+import { DEFAULT_TIMEZONE, isValidTimezone } from "../services/clock.js";
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
 import {
@@ -42,6 +43,11 @@ const requireString = (value: unknown, field: string): string => {
   return value;
 };
 
+// The browser sends its IANA timezone; anything else falls back to UTC rather
+// than failing sign-up or login.
+const parseTimezone = (value: unknown): string | undefined =>
+  typeof value === "string" && isValidTimezone(value) ? value : undefined;
+
 const signToken = (id: string): string =>
   jwt.sign({ id }, JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
@@ -68,9 +74,10 @@ const createSendToken = (
 
 export const signup = catchAsync(async (req, res) => {
   const { name, email, password, confirmPassword } = req.body;
+  const timezone = parseTimezone(req.body.timezone) ?? DEFAULT_TIMEZONE;
 
-  // Only these fields: isVerified and balance must not come from the client.
-  const user = new User({ name, email, password, confirmPassword });
+  // Only these fields: isVerified must not come from the client.
+  const user = new User({ name, email, password, confirmPassword, timezone });
   const token = user.createEmailVerificationToken();
   await user.save();
 
@@ -147,6 +154,13 @@ export const login = catchAsync(async (req, res) => {
 
   if (!user.isVerified) {
     throw new AppError("Please verify your email before logging in", 403);
+  }
+
+  // Keeps "today" right after the user travels or moves.
+  const timezone = parseTimezone(req.body.timezone);
+  if (timezone && timezone !== user.timezone) {
+    user.timezone = timezone;
+    await User.updateOne({ _id: user._id }, { timezone });
   }
 
   createSendToken(user, 200, res);

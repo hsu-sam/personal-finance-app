@@ -8,14 +8,8 @@ import { NavLink } from "react-router";
 import BudgetSummary from "./BudgetSummary";
 import type { Budgets as Budget } from "../types/budget";
 import DeleteBudgetModal from "./modals/DeleteBudgetModal";
-
-// Amounts arrive signed: negative for money out, positive for money in.
-const formatAmount = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    signDisplay: "always",
-  }).format(amount);
+import Avatar from "./Avatar";
+import { formatCurrency, formatSignedCurrency } from "../utils/money";
 
 export default function Budgets() {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
@@ -63,7 +57,7 @@ export default function Budgets() {
             </div>
             <div className="flex flex-col gap-200">
               <p className="text-preset-4 text-grey-500 text-start">
-                Maximum of ${budget.maximum}
+                Maximum of {formatCurrency(budget.maximum)}
               </p>
               <div
                 className="w-full h-400 bg-beige-100 rounded-sm p-[4px]"
@@ -89,14 +83,18 @@ export default function Budgets() {
                   ></div>
                   <div className="flex flex-col gap-[4px]">
                     <p className="text-preset-5 text-grey-500">Spent</p>
-                    <p className="text-preset-4-bold">${budget.spent}</p>
+                    <p className="text-preset-4-bold">
+                      {formatCurrency(budget.spent)}
+                    </p>
                   </div>
                 </div>
                 <div className="flex gap-200  w-full">
                   <div className="w-[4px] bg-beige-100 min-h-10.75 rounded-lg"></div>
                   <div className="flex flex-col gap-[4px]">
                     <p className="text-preset-5 text-grey-500">Remaining</p>
-                    <p className="text-preset-4-bold">${budget.remaining}</p>
+                    <p className="text-preset-4-bold">
+                      {formatCurrency(budget.remaining)}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -106,7 +104,7 @@ export default function Budgets() {
               <div className="flex items-center justify-between">
                 <p className="text-preset-3">Latest Spending</p>
                 <NavLink
-                  to="/transactions"
+                  to={`/transactions?category=${encodeURIComponent(budget.category)}`}
                   className="flex items-center gap-150 text-grey-500 hover:text-grey-900"
                 >
                   See All <Icon icon="local:caret-right" fontSize={12} />
@@ -121,27 +119,17 @@ export default function Budgets() {
                     >
                       <div className="flex items-center">
                         <div className="flex min-w-0 w-full items-center gap-200">
-                          {spending.avatar ? (
-                            <img
-                              src={spending.avatar}
-                              alt=""
-                              className="h-400 w-400 rounded-full"
-                            />
-                          ) : (
-                            <span
-                              aria-hidden="true"
-                              className="flex h-400 w-400 shrink-0 items-center justify-center rounded-full bg-white text-preset-5-bold text-grey-500"
-                            >
-                              {spending.name}
-                            </span>
-                          )}
+                          <Avatar
+                            name={spending.name}
+                            avatar={spending.avatar}
+                          />
                           <p className="truncate text-preset-5-bold">
                             {spending.name}
                           </p>
                         </div>
                         <div className="flex min-w-17 flex-col gap-[4px]">
                           <p className="text-preset-5-bold text-end">
-                            {formatAmount(spending.amount)}
+                            {formatSignedCurrency(spending.amount)}
                           </p>
                           <p className="text-preset-5 text-grey-500 text-end">
                             {formatDate(spending.date)}

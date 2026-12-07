@@ -8,11 +8,24 @@ import type {
   SignupPayload,
 } from "../types/auth";
 
+// The server uses it to decide the user's "today" for budgets and due dates.
+const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export const signup = async (body: SignupPayload) =>
-  (await api.post<MessageResponse>("/v1/users/signup", body)).data;
+  (
+    await api.post<MessageResponse>("/v1/users/signup", {
+      ...body,
+      timezone: timezone(),
+    })
+  ).data;
 
 export const login = async (body: LoginPayload) =>
-  (await api.post<AuthResponse>("/v1/users/login", body)).data;
+  (
+    await api.post<AuthResponse>("/v1/users/login", {
+      ...body,
+      timezone: timezone(),
+    })
+  ).data;
 
 export const logout = async () =>
   (await api.post<MessageResponse>("/v1/users/logout")).data;

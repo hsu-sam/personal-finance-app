@@ -4,7 +4,9 @@ import type { ThemeColor } from "../models/themes.js";
 import Transaction, {
   type TransactionCategory,
 } from "../models/transactionModels.js";
-import { getReferenceDate } from "./referenceDate.js";
+import type { UserDocument } from "../models/userModel.js";
+import { roundCents } from "../utils/money.js";
+import { monthRange, today } from "./clock.js";
 
 const LATEST_SPENDING_COUNT = 3;
 
@@ -31,22 +33,12 @@ export type BudgetsSummary = {
   totalLimit: number;
 };
 
-const roundCents = (amount: number): number => Math.round(amount * 100) / 100;
-
-/** Money spent per category during the reference date's month (UTC). */
+/** Money spent per category during the user's current month. */
 const spentByCategory = async (
-  userId: Types.ObjectId,
+  user: UserDocument,
   categories: TransactionCategory[],
 ): Promise<Map<TransactionCategory, number>> => {
-  const today = await getReferenceDate(userId);
-  if (!today) return new Map();
-
-  const monthStart = new Date(
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1),
-  );
-  const nextMonthStart = new Date(
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1),
-  );
+  const { start, end } = monthRange(today(user.timezone));
 
   const totals = await Transaction.aggregate<{
     _id: TransactionCategory;
@@ -54,10 +46,11 @@ const spentByCategory = async (
   }>([
     {
       $match: {
-        user: userId,
+        user: user._id,
         category: { $in: categories },
         amount: { $lt: 0 },
-        date: { $gte: monthStart, $lt: nextMonthStart },
+        excludeFromStats: { $ne: true },
+        date: { $gte: start, $lt: end },
       },
     },
     { $group: { _id: "$category", spent: { $sum: { $abs: "$amount" } } } },
@@ -67,16 +60,20 @@ const spentByCategory = async (
 };
 
 export const addSpending = async (
-  userId: Types.ObjectId,
+  user: UserDocument,
   budgets: BudgetDocument[],
 ): Promise<BudgetWithSpending[]> => {
   const categories = budgets.map((budget) => budget.category);
 
   const [spent, latest] = await Promise.all([
-    spentByCategory(userId, categories),
+    spentByCategory(user, categories),
     Promise.all(
       categories.map((category) =>
-        Transaction.find({ user: userId, category })
+        Transaction.find({
+          user: user._id,
+          category,
+          excludeFromStats: { $ne: true },
+        })
           .sort({ date: -1 })
           .limit(LATEST_SPENDING_COUNT)
           .select("-_id name avatar amount date")
@@ -105,10 +102,10 @@ export const addSpending = async (
 };
 
 export const getBudgetsWithSummary = async (
-  userId: Types.ObjectId,
+  user: UserDocument,
 ): Promise<{ budgets: BudgetWithSpending[]; summary: BudgetsSummary }> => {
-  const budgetDocs = await Budget.find({ user: userId }).sort({ _id: 1 });
-  const budgets = await addSpending(userId, budgetDocs);
+  const budgetDocs = await Budget.find({ user: user._id }).sort({ _id: 1 });
+  const budgets = await addSpending(user, budgetDocs);
 
   return {
     budgets,

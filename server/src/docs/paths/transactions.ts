@@ -3,13 +3,27 @@ import { TRANSACTION_SORTS } from "../../services/transactionService.js";
 import {
   authenticated,
   dataBody,
+  errorRef,
+  idParam,
   json,
+  jsonBody,
   protectedErrors,
   ref,
 } from "../schemas.js";
 
 const tags = ["Transactions"];
 const security = authenticated;
+
+const notFound = json(
+  "No transaction with that ID for this user",
+  ref("Error"),
+  {
+    status: "fail",
+    message: "No transaction found with that ID",
+  },
+);
+
+const transactionBody = dataBody({ transaction: ref("Transaction") });
 
 export const sortParam = (description: string): OpenAPIV3.ParameterObject => ({
   name: "sort",
@@ -21,7 +35,8 @@ export const sortParam = (description: string): OpenAPIV3.ParameterObject => ({
 export const searchParam: OpenAPIV3.ParameterObject = {
   name: "search",
   in: "query",
-  description: "Case-insensitive match on the name.",
+  description:
+    "Case-insensitive match on the name. A number such as 55.5 also matches that amount, in or out.",
   schema: { type: "string" },
 };
 
@@ -76,6 +91,58 @@ export const transactionPaths: OpenAPIV3.PathsObject = {
         ...protectedErrors,
       },
     },
+    post: {
+      operationId: "createTransaction",
+      tags,
+      security,
+      summary: "Add a transaction",
+      description:
+        "Money in or out, entered by hand. The balance is calculated from transactions, so it changes straight away.",
+      requestBody: jsonBody(
+        { allOf: [ref("TransactionInput")], required: ["name", "amount"] },
+        {
+          name: "Savory Bites Bistro",
+          amount: -55.5,
+          category: "Dining Out",
+          date: "2026-12-07",
+        },
+      ),
+      responses: {
+        201: json("Created", transactionBody),
+        400: errorRef("ValidationError"),
+        ...protectedErrors,
+      },
+    },
+  },
+
+  "/transactions/{id}": {
+    parameters: [idParam],
+    patch: {
+      operationId: "updateTransaction",
+      tags,
+      security,
+      summary: "Edit a transaction",
+      description: "Send only the fields that change.",
+      requestBody: jsonBody(ref("TransactionInput"), { amount: -80 }),
+      responses: {
+        200: json("Updated", transactionBody),
+        400: errorRef("ValidationError"),
+        404: notFound,
+        ...protectedErrors,
+      },
+    },
+    delete: {
+      operationId: "deleteTransaction",
+      tags,
+      security,
+      summary: "Delete a transaction",
+      responses: {
+        204: { description: "Deleted" },
+        400: errorRef("ValidationError"),
+        404: notFound,
+        ...protectedErrors,
+      },
+    },
   },
 
   "/transactions/summary": {
@@ -84,7 +151,8 @@ export const transactionPaths: OpenAPIV3.PathsObject = {
       tags,
       security,
       summary: "Balance, income and expenses",
-      description: "Current balance and all-time totals for the Overview page.",
+      description:
+        "The calculated balance, this month's income and expenses, and the newest transactions, for the Overview page.",
       responses: {
         200: json("Totals", dataBody({ summary: ref("TransactionSummary") })),
         ...protectedErrors,

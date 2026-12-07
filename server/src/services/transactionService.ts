@@ -2,6 +2,10 @@ import type { SortOrder, Types } from "mongoose";
 import Transaction, {
   type TransactionCategory,
 } from "../models/transactionModels.js";
+import type { UserDocument } from "../models/userModel.js";
+import { roundCents } from "../utils/money.js";
+import { getBalance } from "./balanceService.js";
+import { monthRange, today } from "./clock.js";
 
 export const TRANSACTION_SORTS = [
   "latest",
@@ -35,6 +39,20 @@ const SORT_FIELDS: Record<TransactionSort, Record<string, SortOrder>> = {
 const escapeRegex = (text: string): string =>
   text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// "55.5", "$55.50" or "-55.5" also find transactions of that amount, in or out.
+const AMOUNT_SEARCH = /^-?\$?(\d+(?:\.\d{1,2})?)$/;
+
+const searchFilter = (search: string) => {
+  if (!search) return {};
+
+  const byName = { name: { $regex: escapeRegex(search), $options: "i" } };
+  const amount = search.replace(/,/g, "").match(AMOUNT_SEARCH)?.[1];
+  if (!amount) return byName;
+
+  const value = Number(amount);
+  return { $or: [byName, { amount: { $in: [value, -value] } }] };
+};
+
 export const getTransactions = async (
   userId: Types.ObjectId,
   { search, sort, category, page, limit }: TransactionQuery,
@@ -42,7 +60,7 @@ export const getTransactions = async (
   const filter = {
     user: userId,
     ...(category && { category }),
-    ...(search && { name: { $regex: escapeRegex(search), $options: "i" } }),
+    ...searchFilter(search),
   };
 
   const [transactions, total] = await Promise.all([
@@ -68,29 +86,47 @@ export const getTransactions = async (
   };
 };
 
-/** All-time money in and out, for the Overview page's Income and Expenses. */
-export const getTransactionSummary = async (
-  userId: Types.ObjectId,
-): Promise<{ income: number; expenses: number }> => {
-  const [totals] = await Transaction.aggregate<{
-    income: number;
-    expenses: number;
-  }>([
-    { $match: { user: userId } },
-    {
-      $group: {
-        _id: null,
-        income: { $sum: { $cond: [{ $gt: ["$amount", 0] }, "$amount", 0] } },
-        expenses: {
-          $sum: { $cond: [{ $lt: ["$amount", 0] }, { $abs: "$amount" }, 0] },
+const LATEST_COUNT = 5;
+
+/**
+ * The Overview's figures: the calculated balance, money in and out during the
+ * user's current month (balance adjustments left out), and the newest
+ * transactions.
+ */
+export const getTransactionSummary = async (user: UserDocument) => {
+  const { start, end } = monthRange(today(user.timezone));
+
+  const [balance, [totals], latest] = await Promise.all([
+    getBalance(user._id),
+    Transaction.aggregate<{ income: number; expenses: number }>([
+      {
+        $match: {
+          user: user._id,
+          excludeFromStats: { $ne: true },
+          date: { $gte: start, $lt: end },
         },
       },
-    },
+      {
+        $group: {
+          _id: null,
+          income: { $sum: { $cond: [{ $gt: ["$amount", 0] }, "$amount", 0] } },
+          expenses: {
+            $sum: { $cond: [{ $lt: ["$amount", 0] }, { $abs: "$amount" }, 0] },
+          },
+        },
+      },
+    ]),
+    Transaction.find({ user: user._id })
+      .sort({ date: -1, _id: -1 })
+      .limit(LATEST_COUNT)
+      .select("-user -__v")
+      .lean(),
   ]);
 
-  // Summing floats can leave values like 3814.2500000000005.
   return {
-    income: Math.round((totals?.income ?? 0) * 100) / 100,
-    expenses: Math.round((totals?.expenses ?? 0) * 100) / 100,
+    balance,
+    income: roundCents(totals?.income ?? 0),
+    expenses: roundCents(totals?.expenses ?? 0),
+    latest,
   };
 };

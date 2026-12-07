@@ -7,7 +7,7 @@ import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
 
 export const getAllBudgets = catchAsync(async (req, res) => {
-  const { budgets, summary } = await getBudgetsWithSummary(req.user._id);
+  const { budgets, summary } = await getBudgetsWithSummary(req.user);
 
   res.status(200).json({
     status: "success",
@@ -26,7 +26,7 @@ export const createBudget = catchAsync(async (req, res) => {
   });
 
   // A new card shows its spending straight away, as the README requires.
-  const [withSpending] = await addSpending(req.user._id, [budget]);
+  const [withSpending] = await addSpending(req.user, [budget]);
 
   res.status(201).json({ status: "success", data: { budget: withSpending } });
 });
@@ -41,7 +41,7 @@ export const updateBudget = catchAsync(async (req, res) => {
 
   if (!budget) throw new AppError("No budget found with that ID", 404);
 
-  const [withSpending] = await addSpending(req.user._id, [budget]);
+  const [withSpending] = await addSpending(req.user, [budget]);
 
   res.status(200).json({ status: "success", data: { budget: withSpending } });
 });

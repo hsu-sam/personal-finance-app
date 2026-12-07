@@ -4,6 +4,11 @@ export interface User {
   email: string;
   balance: number;
   isVerified: boolean;
+  timezone: string;
+  notifications: {
+    email: boolean;
+    whatsapp: { enabled: boolean; phone?: string };
+  };
 }
 
 export interface MeResponse {

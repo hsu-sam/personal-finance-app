@@ -99,15 +99,42 @@ export const schemas: Record<string, Schema> = {
 
   User: {
     type: "object",
-    required: ["_id", "name", "email", "balance", "isVerified"],
+    required: [
+      "_id",
+      "name",
+      "email",
+      "balance",
+      "isVerified",
+      "timezone",
+      "notifications",
+    ],
     properties: {
       _id: ref("ObjectId"),
       name: { type: "string", minLength: 3, maxLength: 20 },
       email: { type: "string", format: "email" },
       balance: money(
-        "Money available to spend. Pot totals are held outside it.",
+        "Calculated on each request: all transactions minus pot totals. Only /users/me includes it.",
       ),
       isVerified: { type: "boolean" },
+      timezone: {
+        type: "string",
+        description:
+          "IANA timezone sent by the browser at sign-up and login. Decides the user's today.",
+        example: "Africa/Lagos",
+      },
+      notifications: {
+        type: "object",
+        properties: {
+          email: { type: "boolean" },
+          whatsapp: {
+            type: "object",
+            properties: {
+              enabled: { type: "boolean" },
+              phone: { type: "string", example: "+2348012345678" },
+            },
+          },
+        },
+      },
       passwordChangedAt: { type: "string", format: "date-time" },
     },
     example: {
@@ -116,6 +143,8 @@ export const schemas: Record<string, Schema> = {
       email: "emma@example.com",
       balance: 4836,
       isVerified: true,
+      timezone: "Africa/Lagos",
+      notifications: { email: true, whatsapp: { enabled: false } },
     },
   },
 
@@ -288,6 +317,12 @@ export const schemas: Record<string, Schema> = {
         description: "Positive for money in, negative for money out.",
       },
       recurring: { type: "boolean" },
+      note: { type: "string" },
+      excludeFromStats: {
+        type: "boolean",
+        description:
+          "True for balance adjustments: counted in the balance, not in income, spending or budgets.",
+      },
     },
     example: {
       _id: "6b06c1a2fa9c07db83d50d10",
@@ -297,6 +332,26 @@ export const schemas: Record<string, Schema> = {
       date: "2024-08-19T14:23:11Z",
       amount: 75.5,
       recurring: false,
+    },
+  },
+
+  TransactionInput: {
+    type: "object",
+    properties: {
+      name: { type: "string", maxLength: 50 },
+      amount: {
+        type: "number",
+        description:
+          "Negative for money out, positive for money in. Rounded to cents; cannot be 0.",
+      },
+      category: ref("Category"),
+      date: {
+        type: "string",
+        format: "date",
+        description:
+          "The day, YYYY-MM-DD. Cannot be after the user's today. Defaults to today.",
+      },
+      note: { type: "string", maxLength: 100 },
     },
   },
 
@@ -317,15 +372,23 @@ export const schemas: Record<string, Schema> = {
 
   TransactionSummary: {
     type: "object",
-    required: ["balance", "income", "expenses"],
+    required: ["balance", "income", "expenses", "latest"],
     properties: {
-      balance: money(
-        "Money available to spend now. Pot totals are held outside it.",
+      balance: money("All transactions minus pot totals."),
+      income: money(
+        "Money in during the user's current month. Balance adjustments are left out.",
       ),
-      income: money("Sum of all positive amounts."),
-      expenses: money("Sum of all negative amounts, as a positive number."),
+      expenses: money(
+        "Money out during the user's current month, as a positive number.",
+      ),
+      latest: {
+        type: "array",
+        maxItems: 5,
+        items: ref("Transaction"),
+        description: "The 5 newest transactions.",
+      },
     },
-    example: { balance: 4836, income: 3814.25, expenses: 1699.75 },
+    example: { balance: 4836, income: 3814.25, expenses: 1699.75, latest: [] },
   },
 
   RecurringBill: {

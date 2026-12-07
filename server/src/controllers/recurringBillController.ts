@@ -29,6 +29,7 @@ export const getAllRecurringBills = catchAsync(async (req, res) => {
 
   const { bills, summary } = await getRecurringBills(
     req.user._id,
+    req.user.timezone,
     search,
     sort as RecurringBillSort,
   );

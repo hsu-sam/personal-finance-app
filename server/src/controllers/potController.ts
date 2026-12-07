@@ -1,23 +1,9 @@
 import mongoose from "mongoose";
 import Pot from "../models/potModels.js";
-import User from "../models/userModel.js";
+import { getBalance } from "../services/balanceService.js";
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
-
-// Sums are rounded to cents so repeated float additions don't drift.
-const addCents = (a: number, b: number): number =>
-  Math.round((a + b) * 100) / 100;
-
-const parseAmount = (amount: unknown): number => {
-  if (typeof amount !== "number" || !Number.isFinite(amount)) {
-    throw new AppError("Amount must be a number", 400);
-  }
-
-  const cents = Math.round(amount * 100) / 100;
-  if (cents <= 0) throw new AppError("Amount must be at least 0.01", 400);
-
-  return cents;
-};
+import { addCents, parseAmount } from "../utils/money.js";
 
 export const getAllPots = catchAsync(async (req, res) => {
   const pots = await Pot.find({ user: req.user._id });
@@ -71,21 +57,15 @@ export const depositToPot = catchAsync(async (req, res) => {
     }).session(session);
     if (!pot) throw new AppError("No pot found with that ID", 404);
 
-    const user = await User.findById(req.user._id)
-      .select("balance")
-      .session(session)
-      .orFail();
-    if (user.balance < amount) {
+    const available = await getBalance(req.user._id, session);
+    if (available < amount) {
       throw new AppError("Not enough balance to add that amount", 400);
     }
 
-    const balance = addCents(user.balance, -amount);
     pot.total = addCents(pot.total, amount);
-
     await pot.save({ session });
-    await User.updateOne({ _id: user._id }, { balance }, { session });
 
-    return { pot, balance };
+    return { pot, balance: addCents(available, -amount) };
   });
 
   res.status(200).json({ status: "success", data: result });
@@ -104,42 +84,23 @@ export const withdrawFromPot = catchAsync(async (req, res) => {
       throw new AppError("Cannot withdraw more than the pot holds", 400);
     }
 
-    const user = await User.findById(req.user._id)
-      .select("balance")
-      .session(session)
-      .orFail();
-
-    const balance = addCents(user.balance, amount);
     pot.total = addCents(pot.total, -amount);
-
     await pot.save({ session });
-    await User.updateOne({ _id: user._id }, { balance }, { session });
 
-    return { pot, balance };
+    return { pot, balance: await getBalance(req.user._id, session) };
   });
 
   res.status(200).json({ status: "success", data: result });
 });
 
+// The pot's total returns to the balance on its own: the balance is
+// calculated from transactions minus pot totals.
 export const deletePot = catchAsync(async (req, res) => {
-  await mongoose.connection.transaction(async (session) => {
-    const pot = await Pot.findOneAndDelete(
-      { _id: req.params.id, user: req.user._id },
-      { session },
-    );
-    if (!pot) throw new AppError("No pot found with that ID", 404);
-
-    const user = await User.findById(req.user._id)
-      .select("balance")
-      .session(session)
-      .orFail();
-
-    await User.updateOne(
-      { _id: user._id },
-      { balance: addCents(user.balance, pot.total) },
-      { session },
-    );
+  const pot = await Pot.findOneAndDelete({
+    _id: req.params.id,
+    user: req.user._id,
   });
+  if (!pot) throw new AppError("No pot found with that ID", 404);
 
   res.status(204).json({ status: "success", data: null });
 });

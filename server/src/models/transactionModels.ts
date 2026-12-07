@@ -15,48 +15,69 @@ export const TRANSACTION_CATEGORIES = [
 
 export type TransactionCategory = (typeof TRANSACTION_CATEGORIES)[number];
 
-const transactionSchema = new mongoose.Schema({
-  user: {
-    type: Schema.Types.ObjectId,
-    ref: "User",
-    required: [true, "Transaction must belong to a user"],
-  },
-  name: {
-    type: String,
-    trim: true,
-    minLength: 3,
-    maxLength: 50,
-    required: [true, "Recipient or sender name is required"],
-  },
-  avatar: {
-    type: String,
-    trim: true,
-  },
-  category: {
-    type: String,
-    enum: {
-      values: TRANSACTION_CATEGORIES,
-      message: "{VALUE} is not a valid category",
+const transactionSchema = new mongoose.Schema(
+  {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: [true, "Transaction must belong to a user"],
     },
-    default: "General",
-  },
-  date: {
-    type: Date,
-    default: Date.now,
-  },
-  amount: {
-    type: Number,
-    required: [true, "Amount is required"],
-    validate: {
-      validator: (value: number) => value !== 0,
-      message: "Amount cannot be zero",
+    name: {
+      type: String,
+      trim: true,
+      maxLength: [50, "Name must be at most 50 characters"],
+      required: [true, "Recipient or sender name is required"],
+    },
+    avatar: {
+      type: String,
+      trim: true,
+    },
+    category: {
+      type: String,
+      enum: {
+        values: TRANSACTION_CATEGORIES,
+        message: "{VALUE} is not a valid category",
+      },
+      default: "General",
+    },
+    date: {
+      type: Date,
+      default: Date.now,
+    },
+    amount: {
+      type: Number,
+      required: [true, "Amount is required"],
+      validate: {
+        validator: (value: number) => value !== 0,
+        message: "Amount cannot be zero",
+      },
+    },
+    recurring: {
+      type: Boolean,
+      default: false,
+    },
+    note: {
+      type: String,
+      trim: true,
+      maxLength: [100, "Note must be at most 100 characters"],
+    },
+    // Balance adjustments count toward the balance but not income, spending or
+    // budgets.
+    excludeFromStats: {
+      type: Boolean,
+      default: false,
     },
   },
-  recurring: {
-    type: Boolean,
-    default: false,
+  {
+    toJSON: {
+      versionKey: false,
+      transform(_doc, ret) {
+        delete (ret as { user?: unknown }).user;
+        return ret;
+      },
+    },
   },
-});
+);
 
 transactionSchema.index({ user: 1, date: -1 });
 transactionSchema.index({ user: 1, recurring: 1, date: -1 });

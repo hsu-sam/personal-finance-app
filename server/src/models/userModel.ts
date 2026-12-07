@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import mongoose, { type HydratedDocument, type Model } from "mongoose";
 import validator from "validator";
+import { DEFAULT_TIMEZONE, isValidTimezone } from "../services/clock.js";
 
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 10 * 60 * 1000;
@@ -11,7 +12,11 @@ export interface IUser {
   email: string;
   password: string;
   confirmPassword?: string;
-  balance: number;
+  timezone: string;
+  notifications: {
+    email: boolean;
+    whatsapp: { enabled: boolean; phone?: string };
+  };
   isVerified: boolean;
   passwordChangedAt?: Date;
   emailVerificationToken?: string;
@@ -67,11 +72,26 @@ const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>(
         message: "Passwords do not match",
       },
     },
-    // Money available to spend. Pot totals are held outside it: adding money to
-    // a pot moves it out of the balance, withdrawing moves it back.
-    balance: {
-      type: Number,
-      default: 0,
+    // IANA name sent by the browser, e.g. "Africa/Lagos". Decides the user's
+    // "today" for budgets, due dates and reminders.
+    timezone: {
+      type: String,
+      default: DEFAULT_TIMEZONE,
+      validate: [isValidTimezone, "{VALUE} is not a valid timezone"],
+    },
+    notifications: {
+      email: { type: Boolean, default: true },
+      whatsapp: {
+        enabled: { type: Boolean, default: false },
+        phone: {
+          type: String,
+          trim: true,
+          match: [
+            /^\+[1-9]\d{7,14}$/,
+            "Use the international format, e.g. +2348012345678",
+          ],
+        },
+      },
     },
     isVerified: {
       type: Boolean,
@@ -91,6 +111,8 @@ const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>(
         delete user.password;
         delete user.confirmPassword;
         delete user.__v;
+        // Older accounts stored a balance; it is now calculated per request.
+        delete (user as { balance?: number }).balance;
         return user;
       },
     },

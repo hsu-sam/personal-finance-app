@@ -1,3 +1,5 @@
+import type { Transaction } from "./transaction";
+
 export interface SummaryResponse {
   status: "success" | "fail";
   data: {
@@ -5,6 +7,7 @@ export interface SummaryResponse {
       balance: number;
       income: number;
       expenses: number;
+      latest: Transaction[];
     };
   };
 }

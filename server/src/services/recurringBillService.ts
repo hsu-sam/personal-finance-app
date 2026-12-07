@@ -2,7 +2,7 @@ import type { Types } from "mongoose";
 import Transaction, {
   type TransactionCategory,
 } from "../models/transactionModels.js";
-import { getReferenceDate } from "./referenceDate.js";
+import { today as todayIn } from "./clock.js";
 
 const DUE_SOON_DAYS = 5;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -153,20 +153,15 @@ export const searchAndSortRecurringBills = (
 
 export const getRecurringBills = async (
   userId: Types.ObjectId,
+  timezone: string,
   search: string,
   sort: RecurringBillSort,
 ): Promise<{ bills: RecurringBill[]; summary: RecurringBillsSummary }> => {
-  const [today, transactions] = await Promise.all([
-    getReferenceDate(userId),
-    Transaction.find({ user: userId, recurring: true })
-      .sort({ date: -1 })
-      .select("name avatar category amount date")
-      .lean<RecurringTransaction[]>(),
-  ]);
-
-  if (!today) {
-    return { bills: [], summary: summarizeRecurringBills([]) };
-  }
+  const today = todayIn(timezone);
+  const transactions = await Transaction.find({ user: userId, recurring: true })
+    .sort({ date: -1 })
+    .select("name avatar category amount date")
+    .lean<RecurringTransaction[]>();
 
   const bills = buildRecurringBills(transactions, today);
 

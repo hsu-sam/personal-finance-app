@@ -4,14 +4,9 @@ import { Icon } from "@iconify/react";
 import { usePots } from "../hooks/usePots";
 import { useGetBudgets } from "../hooks/useBudget";
 import BudgetSummary from "../components/BudgetSummary";
+import { formatCurrency } from "../utils/money";
 
 const MAX_POTS = 4;
-
-const formatCurrency = (amount = 0) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(amount);
 
 export default function Dashboard() {
   const { data } = useSummary();
@@ -62,7 +57,9 @@ export default function Dashboard() {
                 <Icon icon="local:pot" fontSize={40} />
                 <div className="flex flex-col gap-150">
                   <p className="text-preset-4">Total Saved</p>
-                  <p className="text-preset-1">${pots?.total_saved}</p>
+                  <p className="text-preset-1">
+                    {formatCurrency(pots?.total_saved)}
+                  </p>
                 </div>
               </div>
 
@@ -75,7 +72,9 @@ export default function Dashboard() {
                     ></div>
                     <div className="flex flex-col gap-[4px]">
                       <p className="text-preset-5 text-grey-500">{pot.name}</p>
-                      <p className="text-preset-4-bold">${pot.total}</p>
+                      <p className="text-preset-4-bold">
+                        {formatCurrency(pot.total)}
+                      </p>
                     </div>
                   </div>
                 ))}

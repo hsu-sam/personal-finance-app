@@ -44,7 +44,7 @@ export const userPaths: OpenAPIV3.PathsObject = {
       tags,
       summary: "Create an account",
       description:
-        "Sends a verification email. The account can't log in until the link is used. `isVerified` and `balance` can't be set here.",
+        "Sends a verification email. The account can't log in until the link is used. `isVerified` can't be set here.",
       requestBody: jsonBody(
         {
           type: "object",
@@ -54,6 +54,10 @@ export const userPaths: OpenAPIV3.PathsObject = {
             email: { type: "string", format: "email" },
             password: { type: "string", minLength: 8 },
             confirmPassword: { type: "string" },
+            timezone: {
+              type: "string",
+              description: "IANA timezone; invalid or missing means UTC.",
+            },
           },
         },
         {
@@ -135,9 +139,17 @@ export const userPaths: OpenAPIV3.PathsObject = {
           properties: {
             email: { type: "string", format: "email" },
             password: { type: "string" },
+            timezone: {
+              type: "string",
+              description: "IANA timezone; updates the saved one if valid.",
+            },
           },
         },
-        { email: "emma@example.com", password: "password123" },
+        {
+          email: "emma@example.com",
+          password: "password123",
+          timezone: "Africa/Lagos",
+        },
       ),
       responses: {
         200: loggedIn,
