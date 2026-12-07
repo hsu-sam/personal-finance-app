@@ -33,6 +33,7 @@ export type RecurringSort = (typeof RECURRING_SORTS)[number];
 
 export const RECURRING_FILTERS = [
   "all",
+  "active",
   "thisWeek",
   "dueSoon",
   "paid",
@@ -95,6 +96,8 @@ const filterFor = (filter: RecurringFilter, today: Date) => {
   switch (filter) {
     case "all":
       return {};
+    case "active":
+      return { status: "active" as const };
     case "thisWeek":
       return {
         status: "active" as const,

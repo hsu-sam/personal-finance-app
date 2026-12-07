@@ -76,8 +76,10 @@ export interface RecurringQuery {
   kind: RecurringKind;
   search: string;
   sort: RecurringSort;
-  filter: RecurringFilter;
+  /** "active" leaves paused items out; it has no chip on the page. */
+  filter: RecurringFilter | "active";
   page: number;
+  limit?: number;
 }
 
 export interface RecurringListResponse {

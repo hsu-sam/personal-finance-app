@@ -14,10 +14,11 @@ export const getRecurring = async ({
   sort,
   filter,
   page,
+  limit,
 }: RecurringQuery) =>
   (
     await api.get<RecurringListResponse>("/v1/recurring", {
-      params: { kind, ...(search && { search }), sort, filter, page },
+      params: { kind, ...(search && { search }), sort, filter, page, limit },
     })
   ).data.data;
 

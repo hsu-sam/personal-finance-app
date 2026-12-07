@@ -60,10 +60,10 @@ export const recurringPaths: OpenAPIV3.PathsObject = {
           name: "filter",
           in: "query",
           description:
-            "thisWeek = due within 7 days (overdue included), dueSoon = within 5 days, paid = marked paid this month.",
+            "active = not paused, thisWeek = due within 7 days (overdue included), dueSoon = within 5 days, paid = marked paid this month.",
           schema: {
             type: "string",
-            enum: ["all", "thisWeek", "dueSoon", "paid", "paused"],
+            enum: ["all", "active", "thisWeek", "dueSoon", "paid", "paused"],
             default: "all",
           },
         },

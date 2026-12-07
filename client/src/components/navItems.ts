@@ -14,6 +14,12 @@ export const NAV_ITEMS = [
     icon: "nav-recurring-bills",
     href: "/recurring-bills",
   },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: "nav-settings",
+    href: "/settings",
+  },
 ] as const;
 
 export type NavItemId = (typeof NAV_ITEMS)[number]["id"];

@@ -1,0 +1,162 @@
+import clsx from "clsx";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { useUser } from "../features/authentication/useUser";
+import { useUpdateNotifications } from "../hooks/useNotifications";
+import { getErrorMessage } from "../services/getErrorMessage";
+import type { User } from "../types/usert";
+import { Button } from "../ui/Button";
+import { Input } from "../ui/Input";
+
+const PHONE = /^\+[1-9]\d{7,14}$/;
+
+function Toggle({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start justify-between gap-300">
+      <span className="flex flex-col gap-50">
+        <span className="text-preset-4-bold text-grey-900">{label}</span>
+        <span className="text-preset-5 text-grey-500">{description}</span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        className="peer sr-only"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span
+        aria-hidden="true"
+        className={clsx(
+          "relative mt-50 h-6 w-11 shrink-0 rounded-full transition-colors",
+          "peer-focus-visible:ring-2 peer-focus-visible:ring-grey-900 peer-focus-visible:ring-offset-2",
+          checked ? "bg-green" : "bg-grey-300",
+        )}
+      >
+        <span
+          className={clsx(
+            "absolute top-0.5 size-5 rounded-full bg-white transition-transform",
+            checked ? "translate-x-5.5" : "translate-x-0.5",
+          )}
+        />
+      </span>
+    </label>
+  );
+}
+
+function NotificationSettings({ user }: { user: User }) {
+  const [email, setEmail] = useState(user.notifications.email);
+  const [whatsapp, setWhatsapp] = useState(user.notifications.whatsapp.enabled);
+  const [phone, setPhone] = useState(user.notifications.whatsapp.phone ?? "");
+  const [phoneError, setPhoneError] = useState<string>();
+  const { mutate: save, isPending } = useUpdateNotifications();
+
+  const cleanPhone = phone.replace(/[\s()-]/g, "");
+  const isDirty =
+    email !== user.notifications.email ||
+    whatsapp !== user.notifications.whatsapp.enabled ||
+    cleanPhone !== (user.notifications.whatsapp.phone ?? "");
+
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (whatsapp && !PHONE.test(cleanPhone)) {
+      setPhoneError("Use the international format, e.g. +2348012345678");
+      return;
+    }
+    setPhoneError(undefined);
+    save(
+      { email, whatsapp: { enabled: whatsapp, phone: cleanPhone } },
+      {
+        onSuccess: () => toast.success("Reminder settings saved."),
+        onError: (error) => toast.error(getErrorMessage(error)),
+      },
+    );
+  };
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="flex flex-col gap-300 rounded-xl bg-white p-300 md:p-400"
+    >
+      <div className="flex flex-col gap-100">
+        <h2 className="text-preset-2">Renewal reminders</h2>
+        <p className="text-preset-4 text-grey-500">
+          We nudge you before each charge, on the days you pick for each
+          subscription (7, 3 and 1 days before by default).
+        </p>
+      </div>
+
+      <Toggle
+        label="Email"
+        description={`Sent to ${user.email}.`}
+        checked={email}
+        onChange={setEmail}
+      />
+      <div className="h-px bg-grey-100" />
+      <Toggle
+        label="WhatsApp"
+        description="Optional. Only used for reminders."
+        checked={whatsapp}
+        onChange={setWhatsapp}
+      />
+      {whatsapp && (
+        <Input
+          label="WhatsApp number"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="+2348012345678"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          error={phoneError}
+          description="Include the country code."
+        />
+      )}
+
+      <Button
+        type="submit"
+        isLoading={isPending}
+        disabled={isPending || !isDirty}
+        className="self-start"
+      >
+        Save Changes
+      </Button>
+    </form>
+  );
+}
+
+export default function SettingsView() {
+  const { user } = useUser();
+
+  return (
+    <div className="flex flex-col gap-400">
+      <header>
+        <h1 className="text-preset-1">Settings</h1>
+      </header>
+
+      <div className="flex max-w-160 flex-col gap-300">
+        {user && <NotificationSettings key={user._id} user={user} />}
+
+        {user && (
+          <section className="flex flex-col gap-100 rounded-xl bg-white p-300 md:p-400">
+            <h2 className="text-preset-2">Time zone</h2>
+            <p className="text-preset-4 text-grey-500">
+              <span className="text-grey-900">{user.timezone}</span>, taken from
+              your browser when you log in. It decides your "today" for budgets,
+              due dates and reminders.
+            </p>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

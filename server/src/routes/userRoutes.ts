@@ -10,7 +10,7 @@ import {
   updatePassword,
   verifyEmail,
 } from "../controllers/authController.js";
-import { getMe } from "../controllers/userController.js";
+import { getMe, updateNotifications } from "../controllers/userController.js";
 
 const router = express.Router();
 
@@ -26,5 +26,6 @@ router.use(protect);
 
 router.patch("/update-password", updatePassword);
 router.get("/me", getMe);
+router.patch("/me/notifications", updateNotifications);
 
 export default router;

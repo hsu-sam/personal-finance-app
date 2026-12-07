@@ -6,6 +6,7 @@ import HomeView from "./pages/HomeView";
 import LoginView from "./pages/LoginView";
 import PotsView from "./pages/PotsView";
 import RecurringBillsView from "./pages/RecurringBillsView";
+import SettingsView from "./pages/SettingsView";
 import SignupView from "./pages/SignupView";
 import TransactionView from "./pages/TransactionView";
 import ProtectedRoute from "./ui/ProtectedRoute";
@@ -29,6 +30,7 @@ function App() {
           <Route path="budgets" element={<BudgetsView />} />
           <Route path="pots" element={<PotsView />} />
           <Route path="recurring-bills" element={<RecurringBillsView />} />
+          <Route path="settings" element={<SettingsView />} />
         </Route>
 
         <Route element={<AuthLayout />}>
