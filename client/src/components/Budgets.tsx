@@ -7,9 +7,11 @@ import { formatDate } from "../utils/date";
 import { NavLink } from "react-router";
 import BudgetSummary from "./BudgetSummary";
 import type { Budgets as Budget } from "../types/budget";
+import DeleteBudgetModal from "./modals/DeleteBudgetModal";
 
 export default function Budgets() {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
+  const [deletingBudget, setDeletingBudget] = useState<Budget | null>(null);
   const { data: budgets } = useGetBudgets();
 
   return (
@@ -44,7 +46,7 @@ export default function Budgets() {
                   },
                   {
                     label: "Delete Budget",
-                    onSelect: () => {},
+                    onSelect: () => setDeletingBudget(budget),
                     destructive: true,
                     separatorBefore: true,
                   },
@@ -149,6 +151,13 @@ export default function Budgets() {
           isOpen
           onClose={() => setEditingBudget(null)}
           budget={editingBudget}
+        />
+      )}
+      {deletingBudget && (
+        <DeleteBudgetModal
+          isOpen
+          onClose={() => setDeletingBudget(null)}
+          budget={deletingBudget}
         />
       )}
     </div>

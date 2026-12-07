@@ -30,7 +30,7 @@ export const useEditBudget = () => {
   });
 };
 
-export const useDeletePot = () => {
+export const useDeleteBudget = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
