@@ -30,7 +30,7 @@ export interface BudgetsResponse {
 }
 
 export interface BudgetPayload {
-  name: string;
+  category: string;
   maximum: number;
   theme: string;
 }

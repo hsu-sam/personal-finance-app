@@ -12,7 +12,7 @@ type EditBudgetValues = { id: string; body: Partial<BudgetPayload> };
 export const useGetBudgets = () =>
   useQuery({ queryKey: ["budgets"], queryFn: getBudget });
 
-export const useCreatePot = () => {
+export const useCreateBudget = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
