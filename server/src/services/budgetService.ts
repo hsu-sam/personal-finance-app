@@ -22,6 +22,7 @@ export type BudgetWithSpending = {
   theme: ThemeColor;
   spent: number;
   remaining: number;
+  progression: number;
   latestSpending: LatestTransaction[];
 };
 
@@ -94,6 +95,10 @@ export const addSpending = async (
       theme: budget.theme,
       spent: budgetSpent,
       remaining: roundCents(Math.max(budget.maximum - budgetSpent, 0)),
+      progression: Math.min(
+        roundCents((budgetSpent / budget.maximum) * 100),
+        100,
+      ),
       latestSpending: latest[index],
     };
   });

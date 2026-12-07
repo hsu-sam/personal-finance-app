@@ -12,6 +12,7 @@ export interface Budgets {
   theme: string;
   spent: number;
   remaining: number;
+  progression: number;
   latestSpending: LatestSpending[];
 }
 

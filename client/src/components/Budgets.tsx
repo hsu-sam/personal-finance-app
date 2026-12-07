@@ -9,6 +9,14 @@ import BudgetSummary from "./BudgetSummary";
 import type { Budgets as Budget } from "../types/budget";
 import DeleteBudgetModal from "./modals/DeleteBudgetModal";
 
+// Amounts arrive signed: negative for money out, positive for money in.
+const formatAmount = (amount: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    signDisplay: "always",
+  }).format(amount);
+
 export default function Budgets() {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [deletingBudget, setDeletingBudget] = useState<Budget | null>(null);
@@ -57,11 +65,21 @@ export default function Budgets() {
               <p className="text-preset-4 text-grey-500 text-start">
                 Maximum of ${budget.maximum}
               </p>
-              <div className="w-full h-400 bg-beige-100 rounded-sm p-[4px]">
+              <div
+                className="w-full h-400 bg-beige-100 rounded-sm p-[4px]"
+                role="progressbar"
+                aria-label={`${budget.category} budget spent`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={budget.progression}
+              >
                 <div
-                  className="w-full h-full rounded-sm"
-                  style={{ backgroundColor: budget.theme }}
-                ></div>
+                  className="h-full rounded-sm"
+                  style={{
+                    width: `${budget.progression}%`,
+                    backgroundColor: budget.theme,
+                  }}
+                />
               </div>
               <div className="flex items-center justify-between gap-200">
                 <div className="flex gap-200  w-full">
@@ -75,7 +93,7 @@ export default function Budgets() {
                   </div>
                 </div>
                 <div className="flex gap-200  w-full">
-                  <div className="w-[4px] bg-yellow min-h-10.75 rounded-lg"></div>
+                  <div className="w-[4px] bg-beige-100 min-h-10.75 rounded-lg"></div>
                   <div className="flex flex-col gap-[4px]">
                     <p className="text-preset-5 text-grey-500">Remaining</p>
                     <p className="text-preset-4-bold">${budget.remaining}</p>
@@ -123,7 +141,7 @@ export default function Budgets() {
                         </div>
                         <div className="flex min-w-17 flex-col gap-[4px]">
                           <p className="text-preset-5-bold text-end">
-                            -${spending.amount}
+                            {formatAmount(spending.amount)}
                           </p>
                           <p className="text-preset-5 text-grey-500 text-end">
                             {formatDate(spending.date)}

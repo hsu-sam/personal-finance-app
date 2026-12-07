@@ -158,7 +158,7 @@ export const schemas: Record<string, Schema> = {
         "Money saved in the pot. Never negative; may exceed the target.",
       ),
       progression: money(
-        "Percentage of the target saved, rounded to two decimal places. Can exceed 100.",
+        "Percentage of the target saved, rounded to two decimal places. Capped at 100.",
       ),
       theme: ref("ThemeColor"),
     },
@@ -214,6 +214,7 @@ export const schemas: Record<string, Schema> = {
       "theme",
       "spent",
       "remaining",
+      "progression",
       "latestSpending",
     ],
     properties: {
@@ -225,6 +226,9 @@ export const schemas: Record<string, Schema> = {
         "Spent in this category during the month of the user's latest transaction.",
       ),
       remaining: money("max(maximum - spent, 0)."),
+      progression: money(
+        "Percentage of the maximum spent, rounded to two decimal places. Capped at 100.",
+      ),
       latestSpending: {
         type: "array",
         maxItems: 3,
@@ -239,6 +243,7 @@ export const schemas: Record<string, Schema> = {
       theme: "#277C78",
       spent: 15,
       remaining: 35,
+      progression: 30,
       latestSpending: [
         {
           name: "Pixel Playground",
@@ -312,12 +317,15 @@ export const schemas: Record<string, Schema> = {
 
   TransactionSummary: {
     type: "object",
-    required: ["income", "expenses"],
+    required: ["balance", "income", "expenses"],
     properties: {
+      balance: money(
+        "Money available to spend now. Pot totals are held outside it.",
+      ),
       income: money("Sum of all positive amounts."),
       expenses: money("Sum of all negative amounts, as a positive number."),
     },
-    example: { income: 3814.25, expenses: 1699.75 },
+    example: { balance: 4836, income: 3814.25, expenses: 1699.75 },
   },
 
   RecurringBill: {

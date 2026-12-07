@@ -37,7 +37,11 @@ export const useDeletePot = () => {
 
   return useMutation({
     mutationFn: deletePot,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pots"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["pots"] }),
+        queryClient.invalidateQueries({ queryKey: ["summary"] }),
+      ]),
   });
 };
 
@@ -46,7 +50,11 @@ export const useDepositPot = () => {
 
   return useMutation({
     mutationFn: ({ id, body }: TransferPotValue) => depositPot(id, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pots"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["pots"] }),
+        queryClient.invalidateQueries({ queryKey: ["summary"] }),
+      ]),
   });
 };
 
@@ -55,6 +63,10 @@ export const useWithdrawPot = () => {
 
   return useMutation({
     mutationFn: ({ id, body }: TransferPotValue) => withdrawPot(id, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pots"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["pots"] }),
+        queryClient.invalidateQueries({ queryKey: ["summary"] }),
+      ]),
   });
 };

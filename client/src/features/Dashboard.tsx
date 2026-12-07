@@ -7,6 +7,12 @@ import BudgetSummary from "../components/BudgetSummary";
 
 const MAX_POTS = 4;
 
+const formatCurrency = (amount = 0) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(amount);
+
 export default function Dashboard() {
   const { data } = useSummary();
   const { data: pots } = usePots();
@@ -18,17 +24,23 @@ export default function Dashboard() {
       <div className="flex gap-300">
         <div className="bg-grey-900 p-300 rounded-xl w-full flex flex-col gap-150 text-white">
           <p className="text-preset-4">Current Balance</p>
-          <p className="text-preset-1">$4,836.00</p>
+          <p className="text-preset-1">
+            {formatCurrency(data?.summary.balance)}
+          </p>
         </div>
 
         <div className="bg-white p-300 rounded-xl w-full flex flex-col gap-150">
           <p className="text-preset-4">Income</p>
-          <p className="text-preset-1">${data?.summary?.income}</p>
+          <p className="text-preset-1">
+            {formatCurrency(data?.summary.income)}
+          </p>
         </div>
 
         <div className="bg-white p-300 rounded-xl w-full flex flex-col gap-150">
           <p className="text-preset-4">Expenses</p>
-          <p className="text-preset-1">${data?.summary?.expenses}</p>
+          <p className="text-preset-1">
+            {formatCurrency(data?.summary.expenses)}
+          </p>
         </div>
       </div>
 

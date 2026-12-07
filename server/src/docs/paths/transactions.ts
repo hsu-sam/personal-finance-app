@@ -83,8 +83,8 @@ export const transactionPaths: OpenAPIV3.PathsObject = {
       operationId: "getTransactionSummary",
       tags,
       security,
-      summary: "Income and expenses",
-      description: "All-time totals for the Overview page.",
+      summary: "Balance, income and expenses",
+      description: "Current balance and all-time totals for the Overview page.",
       responses: {
         200: json("Totals", dataBody({ summary: ref("TransactionSummary") })),
         ...protectedErrors,

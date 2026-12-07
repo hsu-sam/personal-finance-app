@@ -39,7 +39,8 @@ const potSchema = new mongoose.Schema(
 );
 
 potSchema.virtual("progression").get(function () {
-  return Number(((this.total / this.target) * 100).toFixed(2));
+  // Stops at 100 once the target is reached; `total` still shows any surplus.
+  return Math.min(Number(((this.total / this.target) * 100).toFixed(2)), 100);
 });
 
 // The design marks a theme as "Already used" once a pot has it.

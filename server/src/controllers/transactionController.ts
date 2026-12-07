@@ -62,7 +62,8 @@ export const getAllTransactions = catchAsync(async (req, res) => {
 });
 
 export const getSummary = catchAsync(async (req, res) => {
-  const summary = await getTransactionSummary(req.user._id);
+  const totals = await getTransactionSummary(req.user._id);
+  const summary = { balance: req.user.balance, ...totals };
 
   res.status(200).json({ status: "success", data: { summary } });
 });
