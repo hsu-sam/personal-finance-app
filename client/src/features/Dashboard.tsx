@@ -2,12 +2,15 @@ import { NavLink } from "react-router";
 import { useSummary } from "../hooks/useDashboard";
 import { Icon } from "@iconify/react";
 import { usePots } from "../hooks/usePots";
+import { useGetBudgets } from "../hooks/useBudget";
+import BudgetSummary from "../components/BudgetSummary";
 
 const MAX_POTS = 4;
 
 export default function Dashboard() {
   const { data } = useSummary();
   const { data: pots } = usePots();
+  const { data: budgets } = useGetBudgets();
 
   const visiblePots = pots?.pots.slice(0, MAX_POTS);
   return (
@@ -92,6 +95,13 @@ export default function Dashboard() {
                 See details <Icon icon="local:caret-right" fontSize={12} />
               </NavLink>
             </div>
+            <BudgetSummary
+              budgets={budgets?.budgets}
+              totalSpent={budgets?.summary.totalSpent ?? 0}
+              totalLimit={budgets?.summary.totalLimit ?? 0}
+              layout="horizontal"
+              showSpent={false}
+            />
           </div>
 
           <div className="bg-white flex flex-col gap-300 p-400 rounded-xl">
