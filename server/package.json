@@ -14,7 +14,8 @@
     "format": "prettier --write \"**/*.{ts,js,json,md,yml,yaml}\"",
     "prepare": "cd .. && husky server/.husky",
     "commitlint": "commitlint --edit",
-    "migrate:balance": "tsx src/scripts/migrateBalance.ts"
+    "migrate:balance": "tsx src/scripts/migrateBalance.ts",
+    "migrate:recurring": "tsx src/scripts/migrateRecurring.ts"
   },
   "keywords": [],
   "author": "Samuel Hounsou",

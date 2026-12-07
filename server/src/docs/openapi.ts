@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { OpenAPIV3 } from "openapi-types";
 import { budgetPaths } from "./paths/budgets.js";
 import { potPaths } from "./paths/pots.js";
-import { recurringBillPaths } from "./paths/recurringBills.js";
+import { recurringPaths } from "./paths/recurring.js";
 import { transactionPaths } from "./paths/transactions.js";
 import { userPaths } from "./paths/users.js";
 import { responses, schemas } from "./schemas.js";
@@ -18,7 +18,7 @@ export const openapiDocument: OpenAPIV3.Document = {
     title: "Personal Finance API",
     version,
     description: [
-      "Backend for the personal finance app: auth, pots, budgets, transactions and recurring bills.",
+      "Backend for the personal finance app: auth, pots, budgets, transactions, subscriptions and income.",
       "",
       "**Authentication:** log in (or verify your email) to get a JWT. It is returned in the body and set as an httpOnly `jwt` cookie. Protected endpoints accept either the cookie or `Authorization: Bearer <token>`. In this page, click **Authorize** and paste the token.",
       "",
@@ -34,14 +34,17 @@ export const openapiDocument: OpenAPIV3.Document = {
     { name: "Pots", description: "Savings pots and moving money" },
     { name: "Budgets", description: "Monthly spending limits per category" },
     { name: "Transactions", description: "Transaction history" },
-    { name: "Recurring Bills", description: "Monthly bills and their status" },
+    {
+      name: "Recurring",
+      description: "Subscriptions and income sources on a cycle",
+    },
   ],
   paths: {
     ...userPaths,
     ...potPaths,
     ...budgetPaths,
     ...transactionPaths,
-    ...recurringBillPaths,
+    ...recurringPaths,
   },
   components: {
     schemas,

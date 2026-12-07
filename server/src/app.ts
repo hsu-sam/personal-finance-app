@@ -10,7 +10,7 @@ import globalErrorHandler from "./controllers/errorController.js";
 import { openapiDocument } from "./docs/openapi.js";
 import budgetRouter from "./routes/budgetRoutes.js";
 import potRouter from "./routes/potRoutes.js";
-import recurringBillRouter from "./routes/recurringBillRoutes.js";
+import recurringRouter from "./routes/recurringRoutes.js";
 import transactionRouter from "./routes/transactionRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import AppError from "./utils/appError.js";
@@ -92,7 +92,7 @@ app.use("/api/v1/users", userRouter);
 app.use("/api/v1/pots", protect, potRouter);
 app.use("/api/v1/budgets", protect, budgetRouter);
 app.use("/api/v1/transactions", protect, transactionRouter);
-app.use("/api/v1/recurring-bills", protect, recurringBillRouter);
+app.use("/api/v1/recurring", protect, recurringRouter);
 
 app.use((req, res, next) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));

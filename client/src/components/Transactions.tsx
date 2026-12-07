@@ -1,7 +1,6 @@
 import clsx from "clsx";
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
-import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { useState } from "react";
+import { useListUrlState } from "../hooks/useListUrlState";
 import { useTransactions } from "../hooks/useTransactions";
 import {
   TRANSACTION_SORTS,
@@ -51,46 +50,15 @@ const Amount = ({ amount }: { amount: number }) => (
 );
 
 export default function Transactions() {
-  // Search, sort, category and page live in the URL, so a refresh, the back
-  // button and links such as a budget's "See All" keep them.
-  const [params, setParams] = useSearchParams();
+  const { params, update, search, searchInput, setSearchInput, page } =
+    useListUrlState();
   const sortParam = params.get("sort");
   const categoryParam = params.get("category");
   const sort: TransactionSort = isSort(sortParam) ? sortParam : "latest";
   const category = isCategory(categoryParam) ? categoryParam : undefined;
-  const page = Math.max(1, Number(params.get("page")) || 1);
-  const search = params.get("search") ?? "";
-
-  const [searchInput, setSearchInput] = useState(search);
-  const debouncedSearch = useDebouncedValue(searchInput.trim());
 
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [deleting, setDeleting] = useState<Transaction | null>(null);
-
-  /** Any change other than the page itself starts again from page 1. */
-  const update = (changes: Record<string, string | null>, replace = false) => {
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        for (const [key, value] of Object.entries(changes)) {
-          if (value) next.set(key, value);
-          else next.delete(key);
-        }
-        if (!("page" in changes)) next.delete("page");
-        return next;
-      },
-      { replace },
-    );
-  };
-
-  useEffect(() => {
-    if (debouncedSearch !== search) {
-      // Typing shouldn't fill the history with one entry per word.
-      update({ search: debouncedSearch || null }, true);
-    }
-    // Only the debounced text should trigger this.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch]);
 
   const { data, isPending, isError, isPlaceholderData } = useTransactions({
     search,

@@ -56,6 +56,11 @@ const transactionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // The subscription or income source this payment was marked for.
+    recurringItem: {
+      type: Schema.Types.ObjectId,
+      ref: "Recurring",
+    },
     note: {
       type: String,
       trim: true,
@@ -82,6 +87,7 @@ const transactionSchema = new mongoose.Schema(
 transactionSchema.index({ user: 1, date: -1 });
 transactionSchema.index({ user: 1, recurring: 1, date: -1 });
 transactionSchema.index({ user: 1, category: 1, date: -1 });
+transactionSchema.index({ recurringItem: 1, date: -1 });
 
 const Transaction = mongoose.model("Transaction", transactionSchema);
 

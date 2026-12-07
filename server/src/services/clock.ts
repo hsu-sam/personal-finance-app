@@ -39,3 +39,27 @@ export const monthRange = (day: Date): { start: Date; end: Date } => ({
   start: new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1)),
   end: new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1)),
 });
+
+export const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+export const addDays = (day: Date, days: number): Date =>
+  new Date(day.getTime() + days * MS_PER_DAY);
+
+/** Whole days from `from` to `to`; negative when `to` is earlier. */
+export const daysBetween = (from: Date, to: Date): number =>
+  Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
+
+/**
+ * `months` months after `day`, on `anchorDay` or the month's last day when it
+ * is shorter. Keeping the anchor stops drift: 31 Jan → 28 Feb → 31 Mar.
+ */
+export const addMonths = (
+  day: Date,
+  months: number,
+  anchorDay: number,
+): Date => {
+  const year = day.getUTCFullYear();
+  const month = day.getUTCMonth() + months;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(anchorDay, lastDay)));
+};

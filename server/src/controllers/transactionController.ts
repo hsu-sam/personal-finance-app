@@ -1,8 +1,10 @@
+import mongoose from "mongoose";
 import Transaction, {
   TRANSACTION_CATEGORIES,
   type TransactionCategory,
 } from "../models/transactionModels.js";
 import { today } from "../services/clock.js";
+import { undoPayment } from "../services/recurringService.js";
 import {
   TRANSACTION_SORTS,
   getTransactionSummary,
@@ -12,21 +14,10 @@ import {
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
 import { roundCents } from "../utils/money.js";
+import { parseDay, parsePositiveInt } from "../utils/parse.js";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
-
-const parsePositiveInt = (
-  value: unknown,
-  name: string,
-  fallback: number,
-): number => {
-  if (value === undefined) return fallback;
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
-    throw new AppError(`${name} must be a positive whole number`, 400);
-  }
-  return Number(value);
-};
 
 export const getAllTransactions = catchAsync(async (req, res) => {
   const { search = "", sort = "latest", category, page, limit } = req.query;
@@ -69,8 +60,6 @@ export const getSummary = catchAsync(async (req, res) => {
   res.status(200).json({ status: "success", data: { summary } });
 });
 
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Negative for money out, positive for money in; never zero. */
 const parseSignedAmount = (value: unknown): number => {
   if (typeof value !== "number" || !Number.isFinite(value)) {
@@ -81,19 +70,9 @@ const parseSignedAmount = (value: unknown): number => {
   return amount;
 };
 
-/** A "YYYY-MM-DD" day, stored as UTC midnight, no later than the user's today. */
-const parseDay = (value: unknown, timezone: string): Date => {
-  const day =
-    typeof value === "string" && DATE_ONLY.test(value)
-      ? new Date(`${value}T00:00:00Z`)
-      : null;
-  if (
-    !day ||
-    Number.isNaN(day.getTime()) ||
-    day.toISOString().slice(0, 10) !== value
-  ) {
-    throw new AppError("Date must be a real day in the format YYYY-MM-DD", 400);
-  }
+/** A day no later than the user's today. */
+const parsePastDay = (value: unknown, timezone: string): Date => {
+  const day = parseDay(value, "Date");
   if (day > today(timezone)) {
     throw new AppError("Date cannot be in the future", 400);
   }
@@ -121,7 +100,7 @@ const parseInput = (
   ...(body.category !== undefined && {
     category: body.category as TransactionCategory,
   }),
-  ...(body.date !== undefined && { date: parseDay(body.date, timezone) }),
+  ...(body.date !== undefined && { date: parsePastDay(body.date, timezone) }),
   ...(body.note !== undefined && { note: body.note as string }),
 });
 
@@ -156,13 +135,18 @@ export const updateTransaction = catchAsync(async (req, res) => {
 });
 
 export const deleteTransaction = catchAsync(async (req, res) => {
-  const transaction = await Transaction.findOneAndDelete({
-    _id: req.params.id,
-    user: req.user._id,
-  });
+  await mongoose.connection.transaction(async (session) => {
+    const transaction = await Transaction.findOneAndDelete(
+      { _id: req.params.id, user: req.user._id },
+      { session },
+    );
+    if (!transaction) {
+      throw new AppError("No transaction found with that ID", 404);
+    }
 
-  if (!transaction)
-    throw new AppError("No transaction found with that ID", 404);
+    // Deleting a bill's latest payment marks the bill unpaid again.
+    await undoPayment(transaction, session);
+  });
 
   res.status(204).json({ status: "success", data: null });
 });

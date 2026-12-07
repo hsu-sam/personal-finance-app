@@ -317,6 +317,11 @@ export const schemas: Record<string, Schema> = {
         description: "Positive for money in, negative for money out.",
       },
       recurring: { type: "boolean" },
+      recurringItem: {
+        allOf: [ref("ObjectId")],
+        description:
+          "The subscription or income source it was marked paid for.",
+      },
       note: { type: "string" },
       excludeFromStats: {
         type: "boolean",
@@ -391,38 +396,7 @@ export const schemas: Record<string, Schema> = {
     example: { balance: 4836, income: 3814.25, expenses: 1699.75, latest: [] },
   },
 
-  RecurringBill: {
-    type: "object",
-    required: ["name", "category", "amount", "dueDay", "status"],
-    properties: {
-      name: { type: "string" },
-      avatar: { type: "string" },
-      category: ref("Category"),
-      amount: money("Bill amount, as a positive number."),
-      dueDay: {
-        type: "integer",
-        minimum: 1,
-        maximum: 31,
-        description: "Day of the month the bill is due.",
-      },
-      status: {
-        type: "string",
-        enum: ["paid", "dueSoon", "upcoming"],
-        description:
-          "dueSoon = unpaid and due within 5 days of the latest transaction.",
-      },
-    },
-    example: {
-      name: "Spark Electric Solutions",
-      avatar: "./assets/images/avatars/spark-electric-solutions.jpg",
-      category: "Bills",
-      amount: 100,
-      dueDay: 2,
-      status: "paid",
-    },
-  },
-
-  BillGroupTotal: {
+  GroupTotal: {
     type: "object",
     required: ["count", "total"],
     properties: {
@@ -431,20 +405,165 @@ export const schemas: Record<string, Schema> = {
     },
   },
 
-  RecurringBillsSummary: {
+  Recurring: {
     type: "object",
-    required: ["total", "paid", "upcoming", "dueSoon"],
+    required: [
+      "_id",
+      "kind",
+      "name",
+      "category",
+      "cycle",
+      "anchor",
+      "nextDue",
+      "amount",
+      "prices",
+      "status",
+      "reminderDays",
+      "state",
+      "monthlyCost",
+      "annualCost",
+      "priceRoseRecently",
+    ],
     properties: {
-      total: { type: "number" },
-      paid: ref("BillGroupTotal"),
-      upcoming: ref("BillGroupTotal"),
-      dueSoon: ref("BillGroupTotal"),
+      _id: ref("ObjectId"),
+      kind: { type: "string", enum: ["subscription", "income"] },
+      name: { type: "string", maxLength: 50 },
+      avatar: { type: "string" },
+      category: ref("Category"),
+      theme: ref("ThemeColor"),
+      cycle: {
+        type: "string",
+        enum: ["weekly", "monthly", "quarterly", "yearly"],
+      },
+      anchor: {
+        type: "string",
+        format: "date-time",
+        description:
+          "Day the cycle counts from. Monthly renewals keep its day, or the month's last day when shorter.",
+      },
+      nextDue: {
+        type: "string",
+        format: "date-time",
+        description: "The next charge (or payday) not yet marked paid.",
+      },
+      lastPaidAt: { type: "string", format: "date-time" },
+      amount: money("Current price."),
+      prices: {
+        type: "array",
+        description: "Every price, oldest first; each applies from its date.",
+        items: {
+          type: "object",
+          properties: {
+            amount: { type: "number" },
+            from: { type: "string", format: "date-time" },
+          },
+        },
+      },
+      trialEndsAt: { type: "string", format: "date-time" },
+      status: { type: "string", enum: ["active", "paused"] },
+      reminderDays: {
+        type: "array",
+        items: { type: "integer", minimum: 0, maximum: 30 },
+        description: "Days before nextDue to send a reminder.",
+      },
+      note: { type: "string", maxLength: 200 },
+      state: {
+        type: "string",
+        enum: ["paused", "trial", "overdue", "dueSoon", "paid", "upcoming"],
+        description:
+          "Worked out for the user's today. dueSoon = within 5 days; paid = marked paid this month and not due soon.",
+      },
+      monthlyCost: money("Average per month for its cycle."),
+      annualCost: money("Per year for its cycle."),
+      priceRoseRecently: {
+        type: "boolean",
+        description: "The price went up in the last 90 days.",
+      },
     },
     example: {
-      total: 384.98,
-      paid: { count: 4, total: 190 },
-      upcoming: { count: 4, total: 194.98 },
-      dueSoon: { count: 2, total: 59.98 },
+      _id: "6b06c1a2fa9c07db83d50d20",
+      kind: "subscription",
+      name: "Netflix",
+      category: "Entertainment",
+      theme: "#C94736",
+      cycle: "monthly",
+      anchor: "2026-12-05T00:00:00.000Z",
+      nextDue: "2026-12-05T00:00:00.000Z",
+      amount: 15.49,
+      prices: [{ amount: 15.49, from: "2026-12-01T00:00:00.000Z" }],
+      status: "active",
+      reminderDays: [7, 3, 1],
+      state: "dueSoon",
+      monthlyCost: 15.49,
+      annualCost: 185.88,
+      priceRoseRecently: false,
+    },
+  },
+
+  RecurringInput: {
+    type: "object",
+    properties: {
+      kind: {
+        type: "string",
+        enum: ["subscription", "income"],
+        description: "Create only; defaults to subscription.",
+      },
+      name: { type: "string", maxLength: 50 },
+      amount: { type: "number", minimum: 0, exclusiveMinimum: true },
+      cycle: {
+        type: "string",
+        enum: ["weekly", "monthly", "quarterly", "yearly"],
+      },
+      nextDue: {
+        type: "string",
+        format: "date",
+        description:
+          "YYYY-MM-DD. On edit, also restarts the cycle from this day.",
+      },
+      trialEndsAt: {
+        type: "string",
+        format: "date",
+        nullable: true,
+        description:
+          "YYYY-MM-DD. On create, nextDue defaults to it. null removes the trial.",
+      },
+      category: ref("Category"),
+      theme: ref("ThemeColor"),
+      reminderDays: {
+        type: "array",
+        items: { type: "integer", minimum: 0, maximum: 30 },
+        maxItems: 5,
+      },
+      note: { type: "string", maxLength: 200 },
+      status: {
+        type: "string",
+        enum: ["active", "paused"],
+        description:
+          "Edit only. Resuming moves nextDue to the first due date from today, skipping charges missed while paused.",
+      },
+    },
+  },
+
+  RecurringSummary: {
+    type: "object",
+    required: ["monthlyEstimate", "paid", "upcoming", "dueSoon", "overdue"],
+    properties: {
+      monthlyEstimate: money(
+        "Average per month across active items: weekly × 52 ÷ 12, quarterly ÷ 3, yearly ÷ 12.",
+      ),
+      paid: ref("GroupTotal"),
+      upcoming: {
+        allOf: [ref("GroupTotal")],
+        description: "Still to pay this month, overdue included.",
+      },
+      dueSoon: {
+        allOf: [ref("GroupTotal")],
+        description: "Part of upcoming: due within 5 days.",
+      },
+      overdue: {
+        allOf: [ref("GroupTotal")],
+        description: "Part of upcoming: past the due date.",
+      },
     },
   },
 };
