@@ -15,7 +15,7 @@ export default function Budgets() {
   const { data: budgets } = useGetBudgets();
 
   return (
-    <div className="flex flex-col xl:flex-row gap-300">
+    <div className="grid grid-cols-1 xl:grid-cols-[minmax(428px,1fr)_2fr] gap-300">
       <section className="flex h-fit flex-1 flex-col gap-400 rounded-xl bg-white p-400 min-w-85.75">
         <BudgetSummary
           budgets={budgets?.budgets}
