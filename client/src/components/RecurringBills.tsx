@@ -19,6 +19,11 @@ import { formatCurrency } from "../utils/money";
 import Avatar from "./Avatar";
 import Pagination from "./Pagination";
 import RecurringStatus from "./RecurringStatus";
+import {
+  MonthSummarySkeleton,
+  RecurringListSkeleton,
+  TotalBillsSkeleton,
+} from "./Skeletons/RecurringBillSkeleton";
 import DeleteRecurringModal from "./modals/DeleteRecurringModal";
 import RecurringDetailModal from "./modals/RecurringDetailModal";
 import RecurringFormModal from "./modals/RecurringFormModal";
@@ -72,9 +77,13 @@ function SummaryCards({
           <p className="text-preset-4">
             {isIncome ? "Expected per month" : "Total Bills"}
           </p>
-          <p className="text-preset-1">
-            {formatCurrency(summary?.monthlyEstimate)}
-          </p>
+          {summary ? (
+            <p className="text-preset-1">
+              {formatCurrency(summary.monthlyEstimate)}
+            </p>
+          ) : (
+            <TotalBillsSkeleton />
+          )}
           <p className="text-preset-5 text-grey-300">
             Estimated monthly{isIncome ? " income" : " spend"}, across every
             cycle
@@ -83,6 +92,7 @@ function SummaryCards({
       </div>
       <div className="flex flex-1 flex-col gap-250 rounded-xl bg-white p-250">
         <h2 className="text-preset-3">This month</h2>
+        {!summary && <MonthSummarySkeleton />}
         <dl className="flex flex-col">
           {rows.map((row) => (
             <div
@@ -251,9 +261,7 @@ export default function RecurringBills({
             Couldn't load your {noun}. Please try again.
           </p>
         ) : isPending ? (
-          <p className="py-400 text-center text-preset-4 text-grey-500">
-            Loading…
-          </p>
+          <RecurringListSkeleton label={`Loading your ${noun}`} />
         ) : (
           <div
             aria-busy={isPlaceholderData}

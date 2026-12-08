@@ -16,6 +16,7 @@ import { formatSignedCurrency } from "../utils/money";
 import { TRANSACTION_CATEGORIES } from "../utils/transactionCategory";
 import Avatar from "./Avatar";
 import Pagination from "./Pagination";
+import { TransactionListSkeleton } from "./Skeletons/TransactionSkeleton";
 import DeleteTransactionModal from "./modals/DeleteTransactionModal";
 import TransactionFormModal from "./modals/TransactionFormModal";
 
@@ -180,9 +181,7 @@ export default function Transactions() {
           Couldn't load transactions. Please try again.
         </p>
       ) : isPending ? (
-        <p className="py-400 text-center text-preset-4 text-grey-500">
-          Loading transactions…
-        </p>
+        <TransactionListSkeleton />
       ) : (
         <div
           aria-busy={isPlaceholderData}

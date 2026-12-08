@@ -9,12 +9,15 @@ import BudgetSummary from "./BudgetSummary";
 import type { Budgets as Budget } from "../types/budget";
 import DeleteBudgetModal from "./modals/DeleteBudgetModal";
 import Avatar from "./Avatar";
+import { BudgetsSkeleton } from "./Skeletons/BudgetSkeleton";
 import { formatCurrency, formatSignedCurrency } from "../utils/money";
 
 export default function Budgets() {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [deletingBudget, setDeletingBudget] = useState<Budget | null>(null);
-  const { data: budgets } = useGetBudgets();
+  const { data: budgets, isPending } = useGetBudgets();
+
+  if (isPending) return <BudgetsSkeleton />;
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(428px,1fr)_2fr] gap-300">

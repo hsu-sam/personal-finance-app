@@ -5,6 +5,13 @@ import { NavLink } from "react-router";
 import Avatar from "../components/Avatar";
 import BudgetSummary from "../components/BudgetSummary";
 import RecurringStatus from "../components/RecurringStatus";
+import { BudgetChartSkeleton } from "../components/Skeletons/BudgetSkeleton";
+import {
+  AmountSkeleton,
+  LatestTransactionsSkeleton,
+  PotItemsSkeleton,
+  RecurringPanelSkeleton,
+} from "../components/Skeletons/DashboardSkeleton";
 import ManageIncomeModal from "../components/modals/ManageIncomeModal";
 import RecurringFormModal from "../components/modals/RecurringFormModal";
 import { useGetBudgets } from "../hooks/useBudget";
@@ -133,10 +140,12 @@ function GetStarted({
 }
 
 export default function Dashboard() {
-  const { data } = useSummary();
-  const { data: pots } = usePots();
-  const { data: budgets } = useGetBudgets();
-  const { data: bills } = useRecurringList(UPCOMING_SUBSCRIPTIONS);
+  const { data, isPending: isSummaryPending } = useSummary();
+  const { data: pots, isPending: isPotsPending } = usePots();
+  const { data: budgets, isPending: isBudgetsPending } = useGetBudgets();
+  const { data: bills, isPending: isBillsPending } = useRecurringList(
+    UPCOMING_SUBSCRIPTIONS,
+  );
   const { data: income } = useRecurringList(INCOME_SOURCES);
   const [isIncomeOpen, setIsIncomeOpen] = useState(false);
   const [isAddingSubscription, setIsAddingSubscription] = useState(false);
@@ -150,25 +159,23 @@ export default function Dashboard() {
     summary.latest.length === 0 &&
     bills.pagination.total === 0 &&
     income.pagination.total === 0;
-  const billRows = bills
-    ? [
-        {
-          label: "Paid Bills",
-          value: bills.summary.paid.total,
-          color: "bg-green",
-        },
-        {
-          label: "Total Upcoming",
-          value: bills.summary.upcoming.total,
-          color: "bg-yellow",
-        },
-        {
-          label: "Due Soon",
-          value: bills.summary.dueSoon.total,
-          color: "bg-cyan",
-        },
-      ]
-    : [];
+  const billRows = [
+    {
+      label: "Paid Bills",
+      value: bills?.summary.paid.total,
+      color: "bg-green",
+    },
+    {
+      label: "Total Upcoming",
+      value: bills?.summary.upcoming.total,
+      color: "bg-yellow",
+    },
+    {
+      label: "Due Soon",
+      value: bills?.summary.dueSoon.total,
+      color: "bg-cyan",
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-400">
@@ -182,14 +189,18 @@ export default function Dashboard() {
       <div className="grid gap-150 md:grid-cols-3 md:gap-300">
         <div className="flex flex-col gap-150 rounded-xl bg-grey-900 p-250 text-white md:p-300">
           <p className="text-preset-4">Current Balance</p>
-          <p
-            className={clsx(
-              "text-preset-1",
-              summary && summary.balance < 0 && "text-red",
-            )}
-          >
-            {formatCurrency(summary?.balance)}
-          </p>
+          {isSummaryPending ? (
+            <AmountSkeleton label="Loading balance" tone="dark" />
+          ) : (
+            <p
+              className={clsx(
+                "text-preset-1",
+                summary && summary.balance < 0 && "text-red",
+              )}
+            >
+              {formatCurrency(summary?.balance)}
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-150 rounded-xl bg-white p-250 md:p-300">
           <div className="flex items-center justify-between gap-100">
@@ -202,11 +213,19 @@ export default function Dashboard() {
               Manage income
             </button>
           </div>
-          <p className="text-preset-1">{formatCurrency(summary?.income)}</p>
+          {isSummaryPending ? (
+            <AmountSkeleton label="Loading income" />
+          ) : (
+            <p className="text-preset-1">{formatCurrency(summary?.income)}</p>
+          )}
         </div>
         <div className="flex flex-col gap-150 rounded-xl bg-white p-250 md:p-300">
           <p className="text-preset-4 text-grey-500">Expenses this month</p>
-          <p className="text-preset-1">{formatCurrency(summary?.expenses)}</p>
+          {isSummaryPending ? (
+            <AmountSkeleton label="Loading expenses" />
+          ) : (
+            <p className="text-preset-1">{formatCurrency(summary?.expenses)}</p>
+          )}
         </div>
       </div>
 
@@ -218,35 +237,47 @@ export default function Dashboard() {
                 <Icon icon="local:pot" fontSize={40} aria-hidden="true" />
                 <div className="flex flex-col gap-150">
                   <p className="text-preset-4 text-grey-500">Total Saved</p>
-                  <p className="text-preset-1">
-                    {formatCurrency(pots?.total_saved)}
-                  </p>
+                  {isPotsPending ? (
+                    <AmountSkeleton label="Loading total saved" tone="muted" />
+                  ) : (
+                    <p className="text-preset-1">
+                      {formatCurrency(pots?.total_saved)}
+                    </p>
+                  )}
                 </div>
               </div>
-              <ul className="grid flex-1 grid-cols-2 gap-200">
-                {visiblePots?.map((pot) => (
-                  <li key={pot._id} className="flex gap-200">
-                    <span
-                      aria-hidden="true"
-                      className="min-h-10.75 w-[4px] rounded-lg"
-                      style={{ backgroundColor: pot.theme }}
-                    />
-                    <span className="flex min-w-0 flex-col gap-[4px]">
-                      <span className="truncate text-preset-5 text-grey-500">
-                        {pot.name}
+              {isPotsPending ? (
+                <div className="flex-1">
+                  <PotItemsSkeleton />
+                </div>
+              ) : (
+                <ul className="grid flex-1 grid-cols-2 gap-200">
+                  {visiblePots?.map((pot) => (
+                    <li key={pot._id} className="flex gap-200">
+                      <span
+                        aria-hidden="true"
+                        className="min-h-10.75 w-[4px] rounded-lg"
+                        style={{ backgroundColor: pot.theme }}
+                      />
+                      <span className="flex min-w-0 flex-col gap-[4px]">
+                        <span className="truncate text-preset-5 text-grey-500">
+                          {pot.name}
+                        </span>
+                        <span className="text-preset-4-bold">
+                          {formatCurrency(pot.total)}
+                        </span>
                       </span>
-                      <span className="text-preset-4-bold">
-                        {formatCurrency(pot.total)}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </Panel>
 
           <Panel title="Transactions" link="/transactions" linkLabel="View All">
-            {summary?.latest.length ? (
+            {isSummaryPending ? (
+              <LatestTransactionsSkeleton />
+            ) : summary?.latest.length ? (
               <ul className="flex flex-col divide-y divide-grey-100">
                 {summary.latest.map((transaction) => (
                   <li
@@ -290,13 +321,17 @@ export default function Dashboard() {
 
         <div className="flex min-w-0 flex-col gap-300">
           <Panel title="Budgets" link="/budgets" linkLabel="See Details">
-            <BudgetSummary
-              budgets={budgets?.budgets}
-              totalSpent={budgets?.summary.totalSpent ?? 0}
-              totalLimit={budgets?.summary.totalLimit ?? 0}
-              layout="horizontal"
-              showSpent={false}
-            />
+            {isBudgetsPending ? (
+              <BudgetChartSkeleton horizontal />
+            ) : (
+              <BudgetSummary
+                budgets={budgets?.budgets}
+                totalSpent={budgets?.summary.totalSpent ?? 0}
+                totalLimit={budgets?.summary.totalLimit ?? 0}
+                layout="horizontal"
+                showSpent={false}
+              />
+            )}
           </Panel>
 
           <Panel
@@ -304,67 +339,75 @@ export default function Dashboard() {
             link="/recurring-bills"
             linkLabel="See Details"
           >
-            <p className="text-preset-4 text-grey-500">
-              About{" "}
-              <span className="text-preset-4-bold text-grey-900">
-                {formatCurrency(bills?.summary.monthlyEstimate)}
-              </span>{" "}
-              a month
-            </p>
-            <ul className="flex flex-col gap-150">
-              {billRows.map((row) => (
-                <li
-                  key={row.label}
-                  className="flex items-center justify-between rounded-lg bg-beige-100 px-200 py-250"
-                >
-                  <span className="flex items-center gap-200">
-                    <span
-                      aria-hidden="true"
-                      className={clsx(
-                        "h-full min-h-5 w-[4px] rounded-lg",
-                        row.color,
-                      )}
-                    />
-                    <span className="text-preset-4 text-grey-500">
-                      {row.label}
-                    </span>
-                  </span>
-                  <span className="text-preset-4-bold">
-                    {formatCurrency(row.value)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {bills && bills.items.length > 0 && (
-              <div className="flex flex-col gap-150">
-                <h3 className="text-preset-4-bold">Next renewals</h3>
+            {isBillsPending ? (
+              <RecurringPanelSkeleton
+                labels={billRows.map((row) => row.label)}
+              />
+            ) : (
+              <>
+                <p className="text-preset-4 text-grey-500">
+                  About{" "}
+                  <span className="text-preset-4-bold text-grey-900">
+                    {formatCurrency(bills?.summary.monthlyEstimate)}
+                  </span>{" "}
+                  a month
+                </p>
                 <ul className="flex flex-col gap-150">
-                  {bills.items.map((item) => (
+                  {billRows.map((row) => (
                     <li
-                      key={item._id}
-                      className="flex items-center justify-between gap-200"
+                      key={row.label}
+                      className="flex items-center justify-between rounded-lg bg-beige-100 px-200 py-250"
                     >
-                      <span className="flex min-w-0 items-center gap-150">
-                        <Avatar
-                          name={item.name}
-                          avatar={item.avatar}
-                          color={item.theme}
-                          className="size-300"
+                      <span className="flex items-center gap-200">
+                        <span
+                          aria-hidden="true"
+                          className={clsx(
+                            "h-full min-h-5 w-[4px] rounded-lg",
+                            row.color,
+                          )}
                         />
-                        <span className="flex min-w-0 flex-col">
-                          <span className="truncate text-preset-5-bold">
-                            {item.name}
-                          </span>
-                          <RecurringStatus item={item} />
+                        <span className="text-preset-4 text-grey-500">
+                          {row.label}
                         </span>
                       </span>
                       <span className="text-preset-4-bold">
-                        {formatCurrency(item.amount)}
+                        {formatCurrency(row.value)}
                       </span>
                     </li>
                   ))}
                 </ul>
-              </div>
+                {bills && bills.items.length > 0 && (
+                  <div className="flex flex-col gap-150">
+                    <h3 className="text-preset-4-bold">Next renewals</h3>
+                    <ul className="flex flex-col gap-150">
+                      {bills.items.map((item) => (
+                        <li
+                          key={item._id}
+                          className="flex items-center justify-between gap-200"
+                        >
+                          <span className="flex min-w-0 items-center gap-150">
+                            <Avatar
+                              name={item.name}
+                              avatar={item.avatar}
+                              color={item.theme}
+                              className="size-300"
+                            />
+                            <span className="flex min-w-0 flex-col">
+                              <span className="truncate text-preset-5-bold">
+                                {item.name}
+                              </span>
+                              <RecurringStatus item={item} />
+                            </span>
+                          </span>
+                          <span className="text-preset-4-bold">
+                            {formatCurrency(item.amount)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
             )}
           </Panel>
         </div>

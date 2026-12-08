@@ -7,6 +7,7 @@ import type { Pots as Pot } from "../types/pots";
 import DeletePotModal from "./modals/DeletePotModal";
 import WithdrawPotModal from "./modals/WithdrawPotModal";
 import DepositPotModal from "./modals/DepositPotModal";
+import { PotsSkeleton } from "./Skeletons/PotSkeleton";
 
 export default function Pots() {
   const [editingPot, setEditingPot] = useState<Pot | null>(null);
@@ -14,7 +15,9 @@ export default function Pots() {
   const [openingDepositPot, setIsOpenDepositPot] = useState<Pot | null>(null);
   const [openingWithdrawPot, setIsOpenWithdrawPot] = useState<Pot | null>(null);
 
-  const { data: pots } = usePots();
+  const { data: pots, isPending } = usePots();
+
+  if (isPending) return <PotsSkeleton />;
 
   return (
     <>
