@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router";
 import Avatar from "../components/Avatar";
 import BudgetSummary from "../components/BudgetSummary";
-import RecurringStatus from "../components/RecurringStatus";
 import { BudgetChartSkeleton } from "../components/Skeletons/BudgetSkeleton";
 import {
   AmountSkeleton,
@@ -210,7 +209,7 @@ export default function Dashboard() {
               onClick={() => setIsIncomeOpen(true)}
               className="cursor-pointer text-preset-5-bold text-grey-500 underline-offset-2 hover:text-grey-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grey-900"
             >
-              Manage income
+              <Icon icon="local:wallet-add" />
             </button>
           </div>
           {isSummaryPending ? (
@@ -345,68 +344,25 @@ export default function Dashboard() {
               />
             ) : (
               <>
-                <p className="text-preset-4 text-grey-500">
-                  About{" "}
-                  <span className="text-preset-4-bold text-grey-900">
-                    {formatCurrency(bills?.summary.monthlyEstimate)}
-                  </span>{" "}
-                  a month
-                </p>
                 <ul className="flex flex-col gap-150">
                   {billRows.map((row) => (
-                    <li
+                    <div
                       key={row.label}
-                      className="flex items-center justify-between rounded-lg bg-beige-100 px-200 py-250"
+                      className={clsx("rounded-lg pl-50", row.color)}
                     >
-                      <span className="flex items-center gap-200">
-                        <span
-                          aria-hidden="true"
-                          className={clsx(
-                            "h-full min-h-5 w-[4px] rounded-lg",
-                            row.color,
-                          )}
-                        />
-                        <span className="text-preset-4 text-grey-500">
-                          {row.label}
+                      <li className="flex items-center justify-between rounded-lg px-200 py-250 bg-beige-100">
+                        <span className="flex items-center gap-200">
+                          <span className="text-preset-4 text-grey-500">
+                            {row.label}
+                          </span>
                         </span>
-                      </span>
-                      <span className="text-preset-4-bold">
-                        {formatCurrency(row.value)}
-                      </span>
-                    </li>
+                        <span className="text-preset-4-bold">
+                          {formatCurrency(row.value)}
+                        </span>
+                      </li>
+                    </div>
                   ))}
                 </ul>
-                {bills && bills.items.length > 0 && (
-                  <div className="flex flex-col gap-150">
-                    <h3 className="text-preset-4-bold">Next renewals</h3>
-                    <ul className="flex flex-col gap-150">
-                      {bills.items.map((item) => (
-                        <li
-                          key={item._id}
-                          className="flex items-center justify-between gap-200"
-                        >
-                          <span className="flex min-w-0 items-center gap-150">
-                            <Avatar
-                              name={item.name}
-                              avatar={item.avatar}
-                              color={item.theme}
-                              className="size-300"
-                            />
-                            <span className="flex min-w-0 flex-col">
-                              <span className="truncate text-preset-5-bold">
-                                {item.name}
-                              </span>
-                              <RecurringStatus item={item} />
-                            </span>
-                          </span>
-                          <span className="text-preset-4-bold">
-                            {formatCurrency(item.amount)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
               </>
             )}
           </Panel>
