@@ -203,13 +203,17 @@ export default function Dashboard() {
         </div>
         <div className="flex flex-col gap-150 rounded-xl bg-white p-250 md:p-300">
           <div className="flex items-center justify-between gap-100">
-            <p className="text-preset-4 text-grey-500">Income this month</p>
+            <p className="text-preset-4 text-grey-500">Income</p>
             <button
               type="button"
               onClick={() => setIsIncomeOpen(true)}
               className="cursor-pointer text-preset-5-bold text-grey-500 underline-offset-2 hover:text-grey-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grey-900"
             >
-              <Icon icon="local:wallet-add" />
+              <Icon
+                icon="local:wallet-add"
+                fontSize={20}
+                className="font-bold"
+              />
             </button>
           </div>
           {isSummaryPending ? (
@@ -219,7 +223,7 @@ export default function Dashboard() {
           )}
         </div>
         <div className="flex flex-col gap-150 rounded-xl bg-white p-250 md:p-300">
-          <p className="text-preset-4 text-grey-500">Expenses this month</p>
+          <p className="text-preset-4 text-grey-500">Expenses</p>
           {isSummaryPending ? (
             <AmountSkeleton label="Loading expenses" />
           ) : (
