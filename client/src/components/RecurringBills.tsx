@@ -179,8 +179,8 @@ export default function RecurringBills({
             <span className="truncate text-preset-4-bold text-grey-900">
               {item.name}
             </span>
-            <span className="@xl:hidden">
-              <RecurringStatus item={item} />
+            <span className="truncate text-preset-5 text-grey-500 @xl:hidden">
+              {item.category}
             </span>
           </span>
         </div>
@@ -207,6 +207,9 @@ export default function RecurringBills({
             )}
           >
             {formatCurrency(item.amount)}
+          </span>
+          <span className="@xl:hidden">
+            <RecurringStatus item={item} />
           </span>
           {item.priceRoseRecently && (
             <span className="text-preset-5 text-red">↑ Price went up</span>
@@ -244,29 +247,83 @@ export default function RecurringBills({
       <SummaryCards summary={data?.summary} kind={kind} />
 
       <section className="@container flex flex-col gap-300 rounded-xl bg-white px-250 py-300 md:p-400">
-        <div className="flex flex-col gap-300 @xl:flex-row @xl:items-end @xl:justify-between">
+        <div className="flex items-center gap-300 @xl:items-end @xl:justify-between">
           <SearchInput
             placeholder={`Search ${noun}`}
             aria-label={`Search ${noun} by name`}
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            wrapperClassName="@xl:max-w-80"
+            wrapperClassName="min-w-0 flex-1 @xl:max-w-80"
           />
-          <Dropdown
-            label="Sort by"
-            options={sortOptions}
-            value={sort}
-            onChange={(value) =>
-              update({ sort: value === "latest" ? null : value })
-            }
-            wrapperClassName="@xl:w-40"
-          />
+
+          {/* Mobile: sort and filter collapse into icon menus */}
+          <div className="flex shrink-0 items-center gap-300 @xl:hidden">
+            <ActionSelect
+              ariaLabel="Sort by"
+              trigger={
+                <Icon
+                  icon="local:sort-mobile"
+                  aria-hidden="true"
+                  className="size-5"
+                />
+              }
+              actions={RECURRING_SORTS.map((option) => ({
+                label: option.label,
+                selected: sort === option.value,
+                onSelect: () =>
+                  update({
+                    sort: option.value === "latest" ? null : option.value,
+                  }),
+              }))}
+            />
+            <ActionSelect
+              ariaLabel={
+                filter === "all"
+                  ? "Filter"
+                  : `Filter: ${RECURRING_FILTERS.find((option) => option.value === filter)?.label}`
+              }
+              trigger={
+                <span className="relative">
+                  <Icon
+                    icon="local:filter-mobile"
+                    aria-hidden="true"
+                    className="size-5"
+                  />
+                  {filter !== "all" && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-50 -top-50 size-100 rounded-full bg-green"
+                    />
+                  )}
+                </span>
+              }
+              actions={RECURRING_FILTERS.map((option) => ({
+                label: option.label,
+                selected: filter === option.value,
+                onSelect: () =>
+                  update({
+                    filter: option.value === "all" ? null : option.value,
+                  }),
+              }))}
+            />
+          </div>
+
+          <div className="hidden @xl:block @xl:w-40">
+            <Dropdown
+              label="Sort by"
+              options={sortOptions}
+              value={sort}
+              onChange={(value) =>
+                update({ sort: value === "latest" ? null : value })
+              }
+            />
+          </div>
         </div>
 
         <div
           role="group"
           aria-label="Filter"
-          className="flex flex-wrap gap-100"
+          className="hidden flex-wrap gap-100 @xl:flex"
         >
           {RECURRING_FILTERS.map((option) => (
             <button

@@ -1,3 +1,4 @@
+import { Icon } from "@iconify/react";
 import clsx from "clsx";
 import { useState } from "react";
 import { useListUrlState } from "../hooks/useListUrlState";
@@ -146,15 +147,67 @@ export default function Transactions() {
 
   return (
     <section className="@container flex flex-col gap-300 rounded-xl bg-white px-250 py-300 md:p-400">
-      <div className="flex flex-col gap-300 @xl:flex-row @xl:items-end @xl:justify-between">
+      <div className="flex items-center gap-300 @xl:items-end @xl:justify-between">
         <SearchInput
           placeholder="Search transactions"
           aria-label="Search transactions by name or amount"
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
-          wrapperClassName="@xl:max-w-80"
+          wrapperClassName="min-w-0 flex-1 @xl:max-w-80"
         />
-        <div className="flex gap-300">
+
+        {/* Mobile: sort and category collapse into icon menus */}
+        <div className="flex shrink-0 items-center gap-300 @xl:hidden">
+          <ActionSelect
+            ariaLabel="Sort by"
+            trigger={
+              <Icon
+                icon="local:sort-mobile"
+                aria-hidden="true"
+                className="size-5"
+              />
+            }
+            menuClassName="max-h-80 overflow-y-auto"
+            actions={sortOptions.map((option) => ({
+              label: option.label,
+              selected: sort === option.value,
+              onSelect: () =>
+                update({
+                  sort: option.value === "latest" ? null : option.value,
+                }),
+            }))}
+          />
+          <ActionSelect
+            ariaLabel={category ? `Category: ${category}` : "Category"}
+            trigger={
+              <span className="relative">
+                <Icon
+                  icon="local:filter-mobile"
+                  aria-hidden="true"
+                  className="size-5"
+                />
+                {category && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-50 -top-50 size-100 rounded-full bg-green"
+                  />
+                )}
+              </span>
+            }
+            menuClassName="max-h-80 overflow-y-auto"
+            actions={categoryOptions.map((option) => ({
+              label: option.label,
+              selected: (category ?? ALL_CATEGORIES) === option.value,
+              onSelect: () =>
+                update({
+                  category:
+                    option.value === ALL_CATEGORIES ? null : option.value,
+                }),
+            }))}
+          />
+        </div>
+
+        <div className="hidden gap-300 @xl:flex">
           <Dropdown
             label="Sort by"
             options={sortOptions}
@@ -162,7 +215,7 @@ export default function Transactions() {
             onChange={(value) =>
               update({ sort: value === "latest" ? null : value })
             }
-            wrapperClassName="flex-1 @xl:w-28 @xl:flex-none"
+            wrapperClassName="w-28"
           />
           <Dropdown
             label="Category"
@@ -171,7 +224,7 @@ export default function Transactions() {
             onChange={(value) =>
               update({ category: value === ALL_CATEGORIES ? null : value })
             }
-            wrapperClassName="flex-1 @xl:w-44 @xl:flex-none"
+            wrapperClassName="w-44"
           />
         </div>
       </div>

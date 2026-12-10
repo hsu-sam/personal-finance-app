@@ -11,6 +11,8 @@ export interface ActionSelectItem {
   iconName?: string;
   icon?: ReactNode;
   separatorBefore?: boolean;
+  /** Set on every item of a pick-one menu (sort, filter); ticks the chosen one */
+  selected?: boolean;
 }
 
 interface ActionSelectProps {
@@ -70,6 +72,17 @@ export function ActionSelect({
                   "data-disabled:cursor-not-allowed data-disabled:opacity-50",
                 )}
               >
+                {action.selected !== undefined && (
+                  <Icon
+                    icon="local:selected"
+                    aria-label={action.selected ? "Selected" : undefined}
+                    aria-hidden={!action.selected}
+                    className={clsx(
+                      "size-4 shrink-0",
+                      !action.selected && "invisible",
+                    )}
+                  />
+                )}
                 {action.icon ??
                   (action.iconName && (
                     <Icon

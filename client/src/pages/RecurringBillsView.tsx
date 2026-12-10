@@ -10,7 +10,10 @@ export default function RecurringBillsView() {
     <div className="flex flex-col gap-400">
       <header className="flex items-center justify-between gap-200">
         <h1 className="text-preset-1">Recurring Bills</h1>
-        <Button onClick={() => setIsModalOpen(true)}>+ Add Subscription</Button>
+        <Button onClick={() => setIsModalOpen(true)}>
+          <span className="md:hidden block"> + Add</span>
+          <span className="hidden md:block">+ Add Subscription</span>
+        </Button>
       </header>
 
       <RecurringBills />

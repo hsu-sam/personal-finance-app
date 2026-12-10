@@ -12,7 +12,7 @@ export default function MobileMenu({ activeItem }: MobileMenuProps) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 rounded-t-lg bg-grey-900 px-200 pt-100 md:px-500 lg:hidden"
+      className="sticky bottom-0 z-10 rounded-t-lg bg-grey-900 px-200 pt-100 md:px-500 lg:hidden"
     >
       <ul className="flex">
         {NAV_ITEMS.map((item) => {

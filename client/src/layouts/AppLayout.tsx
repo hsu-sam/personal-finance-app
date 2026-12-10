@@ -16,7 +16,9 @@ export default function AppLayout() {
   ).id;
 
   return (
-    <div className="flex min-h-screen">
+    // Column on mobile so the tab bar follows <main> in the flow: the page's
+    // 24px bottom padding then sits above the bar instead of under it.
+    <div className="flex min-h-screen flex-col lg:flex-row">
       <div className="sticky top-0 hidden h-screen lg:block">
         <Sidebar
           activeItem={activeItem}
