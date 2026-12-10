@@ -65,7 +65,8 @@ export function DataTable<T>({
       </thead>
       <tbody className="divide-y divide-grey-100">
         {rows.map((row) => (
-          <tr key={getRowKey(row)} className="group">
+          // relative: lets a cell stretch a button over the whole row
+          <tr key={getRowKey(row)} className="group relative">
             {columns.map((column) => {
               const Cell = column.isRowHeader ? "th" : "td";
 

@@ -179,10 +179,15 @@ export default function RecurringBills({
             <span className="truncate text-preset-4-bold text-grey-900">
               {item.name}
             </span>
-            <span className="truncate text-preset-5 text-grey-500 @xl:hidden">
-              {item.category}
-            </span>
           </span>
+          {/* Mobile: the whole row opens the details; desktop uses the menu */}
+          <button
+            type="button"
+            onClick={() => setSelected(item)}
+            aria-haspopup="dialog"
+            aria-label={`View ${item.name} details`}
+            className="absolute inset-0 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-grey-900 @xl:hidden"
+          />
         </div>
       ),
     },
@@ -221,7 +226,7 @@ export default function RecurringBills({
       id: "actions",
       header: "Actions",
       align: "right",
-      className: "w-12",
+      className: "hidden w-12 @xl:table-cell",
       cell: (item) => (
         <ActionSelect
           ariaLabel={`Actions for ${item.name}`}
