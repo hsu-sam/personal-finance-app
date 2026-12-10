@@ -1,8 +1,11 @@
 import { Icon } from "@iconify/react";
 import clsx from "clsx";
+import toast from "react-hot-toast";
 import { Link } from "react-router";
 import logoLarge from "../assets/images/svgs/logo-large.svg";
 import logoSmall from "../assets/images/svgs/logo-small.svg";
+import { useLogout } from "../hooks/useAuth";
+import { getErrorMessage } from "../services/getErrorMessage";
 import { NAV_ITEMS, type NavItemId } from "./navItems";
 
 interface SidebarProps {
@@ -25,6 +28,7 @@ export default function Sidebar({
   onToggleCollapsed,
 }: SidebarProps) {
   const activeIndex = NAV_ITEMS.findIndex((item) => item.id === activeItem);
+  const { mutate: logout, isPending: isLoggingOut } = useLogout();
 
   return (
     <aside
@@ -60,7 +64,7 @@ export default function Sidebar({
         />
       </div>
 
-      <nav aria-label="Main" className="mt-300 flex-1">
+      <nav aria-label="Main" className="mt-300 flex flex-1 flex-col">
         <ul className="relative flex flex-col">
           {/* Sliding active indicator */}
           <span
@@ -109,6 +113,33 @@ export default function Sidebar({
             );
           })}
         </ul>
+
+        <button
+          type="button"
+          onClick={() =>
+            logout(undefined, {
+              onError: (error) => toast.error(getErrorMessage(error)),
+            })
+          }
+          disabled={isLoggingOut}
+          title={collapsed ? "Log Out" : undefined}
+          className={clsx(
+            "mr-300 flex cursor-pointer items-center gap-200 border-l-4 border-transparent py-200 pl-200 text-preset-3 text-grey-300",
+            "transition-[color,transform] duration-150 ease-out-strong",
+            "hover:text-white active:scale-[0.97] motion-reduce:transition-none",
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-white",
+            "disabled:cursor-wait disabled:opacity-60",
+          )}
+        >
+          <Icon
+            aria-hidden="true"
+            icon="local:logout"
+            className="size-6 shrink-0"
+          />
+          <span className={labelClass(collapsed)}>
+            {isLoggingOut ? "Logging Out…" : "Log Out"}
+          </span>
+        </button>
       </nav>
 
       <button
