@@ -1,9 +1,5 @@
 import toast from "react-hot-toast";
-import {
-  useEditRecurring,
-  usePayRecurring,
-  useRecurringHistory,
-} from "../../hooks/useRecurring";
+import { usePayRecurring, useRecurringHistory } from "../../hooks/useRecurring";
 import { getErrorMessage } from "../../services/getErrorMessage";
 import type { Recurring } from "../../types/recurring";
 import { Button } from "../../ui/Button";
@@ -23,7 +19,6 @@ interface RecurringDetailModalProps {
   onClose: () => void;
   item: Recurring;
   onChanged: (item: Recurring) => void;
-  onEdit: () => void;
   onDelete: () => void;
 }
 
@@ -39,13 +34,11 @@ export default function RecurringDetailModal({
   onClose,
   item,
   onChanged,
-  onEdit,
   onDelete,
 }: RecurringDetailModalProps) {
   const isIncome = item.kind === "income";
   const { data: history } = useRecurringHistory(item._id);
   const { mutate: pay, isPending: isPaying } = usePayRecurring();
-  const { mutate: edit, isPending: isToggling } = useEditRecurring();
   const isPaused = item.status === "paused";
 
   const markPaid = () =>
@@ -60,20 +53,6 @@ export default function RecurringDetailModal({
       },
       onError: (error) => toast.error(getErrorMessage(error)),
     });
-
-  const togglePause = () =>
-    edit(
-      { id: item._id, body: { status: isPaused ? "active" : "paused" } },
-      {
-        onSuccess: (updated) => {
-          toast.success(
-            isPaused ? `${item.name} resumed.` : `${item.name} paused.`,
-          );
-          onChanged(updated);
-        },
-        onError: (error) => toast.error(getErrorMessage(error)),
-      },
-    );
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={item.name}>
@@ -161,19 +140,6 @@ export default function RecurringDetailModal({
         >
           {isIncome ? "Mark as Received" : "Mark as Paid"}
         </Button>
-        <div className="grid grid-cols-2 gap-150">
-          <Button variant="secondary" onClick={onEdit}>
-            Edit
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={togglePause}
-            isLoading={isToggling}
-            disabled={isToggling}
-          >
-            {isPaused ? "Resume" : "Pause"}
-          </Button>
-        </div>
         <Button
           variant="tertiary"
           showDefaultEndIcon={false}

@@ -1,8 +1,10 @@
 import { Icon } from "@iconify/react";
 import clsx from "clsx";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useListUrlState } from "../hooks/useListUrlState";
-import { useRecurringList } from "../hooks/useRecurring";
+import { useEditRecurring, useRecurringList } from "../hooks/useRecurring";
+import { getErrorMessage } from "../services/getErrorMessage";
 import {
   RECURRING_FILTERS,
   RECURRING_SORTS,
@@ -12,6 +14,7 @@ import {
   type RecurringSort,
   type RecurringSummary,
 } from "../types/recurring";
+import { ActionSelect } from "../ui/ActionSelect";
 import { DataTable, type Column } from "../ui/DataTable";
 import { Dropdown } from "../ui/Dropdown";
 import { SearchInput } from "../ui/SearchInput";
@@ -27,6 +30,10 @@ import {
 import DeleteRecurringModal from "./modals/DeleteRecurringModal";
 import RecurringDetailModal from "./modals/RecurringDetailModal";
 import RecurringFormModal from "./modals/RecurringFormModal";
+
+interface RecurringBillsProps {
+  kind?: RecurringKind;
+}
 
 const sortOptions = RECURRING_SORTS.map(({ value, label }) => ({
   value,
@@ -123,10 +130,6 @@ function SummaryCards({
   );
 }
 
-interface RecurringBillsProps {
-  kind?: RecurringKind;
-}
-
 export default function RecurringBills({
   kind = "subscription",
 }: RecurringBillsProps) {
@@ -148,6 +151,21 @@ export default function RecurringBills({
     filter,
     page,
   });
+  const { mutate: edit, isPending: isToggling } = useEditRecurring();
+
+  const togglePause = (item: Recurring) => {
+    const isPaused = item.status === "paused";
+    edit(
+      { id: item._id, body: { status: isPaused ? "active" : "paused" } },
+      {
+        onSuccess: () =>
+          toast.success(
+            isPaused ? `${item.name} resumed.` : `${item.name} paused.`,
+          ),
+        onError: (error) => toast.error(getErrorMessage(error)),
+      },
+    );
+  };
 
   const columns: Column<Recurring>[] = [
     {
@@ -155,22 +173,17 @@ export default function RecurringBills({
       header: kind === "income" ? "Source" : "Bill Title",
       isRowHeader: true,
       cell: (item) => (
-        <button
-          type="button"
-          onClick={() => setSelected(item)}
-          className="flex min-w-0 cursor-pointer items-center gap-200 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grey-900"
-          aria-haspopup="dialog"
-        >
+        <div className="flex min-w-0 items-center gap-200 text-left">
           <Avatar name={item.name} avatar={item.avatar} color={item.theme} />
           <span className="flex min-w-0 flex-col gap-50">
-            <span className="truncate text-preset-4-bold text-grey-900 hover:underline">
+            <span className="truncate text-preset-4-bold text-grey-900">
               {item.name}
             </span>
             <span className="@xl:hidden">
               <RecurringStatus item={item} />
             </span>
           </span>
-        </button>
+        </div>
       ),
     },
     {
@@ -199,6 +212,26 @@ export default function RecurringBills({
             <span className="text-preset-5 text-red">↑ Price went up</span>
           )}
         </span>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      align: "right",
+      className: "w-12",
+      cell: (item) => (
+        <ActionSelect
+          ariaLabel={`Actions for ${item.name}`}
+          actions={[
+            { label: "View details", onSelect: () => setSelected(item) },
+            { label: "Edit", onSelect: () => setEditing(item) },
+            {
+              label: item.status === "paused" ? "Resume" : "Pause",
+              onSelect: () => togglePause(item),
+              disabled: isToggling,
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -304,10 +337,6 @@ export default function RecurringBills({
           item={selected}
           onClose={() => setSelected(null)}
           onChanged={setSelected}
-          onEdit={() => {
-            setEditing(selected);
-            setSelected(null);
-          }}
           onDelete={() => {
             setDeleting(selected);
             setSelected(null);
@@ -321,17 +350,13 @@ export default function RecurringBills({
           kind={kind}
           item={editing}
           onClose={() => setEditing(null)}
-          onSaved={setSelected}
         />
       )}
       {deleting && (
         <DeleteRecurringModal
           isOpen
           item={deleting}
-          onClose={() => {
-            setSelected(deleting);
-            setDeleting(null);
-          }}
+          onClose={() => setDeleting(null)}
           onDeleted={() => setDeleting(null)}
         />
       )}
