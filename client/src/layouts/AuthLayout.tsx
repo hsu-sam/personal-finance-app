@@ -4,9 +4,10 @@ import logoLarge from "../assets/images/svgs/logo-large.svg";
 
 export default function AuthLayout() {
   return (
-    <div className=" flex items-center gap-0">
+    <div className="flex min-h-screen items-center gap-0">
+      {/* Illustration panel: desktop (1024px+) only */}
       <div
-        className="h-screen w-full bg-cover bg-center bg-no-repeat max-w-140 m-250 p-500 rounded-xl flex flex-col justify-between "
+        className="hidden h-screen w-full bg-cover bg-center bg-no-repeat max-w-140 m-250 p-500 rounded-xl flex-col justify-between lg:flex"
         style={{ backgroundImage: `url(${AuthBackgroundImage})` }}
       >
         <img src={logoLarge} alt="Finance" width={121.45} />
@@ -21,7 +22,7 @@ export default function AuthLayout() {
         </div>
       </div>
 
-      <div className="flex items-center justify-center w-full">
+      <div className="flex w-full items-center justify-center px-200 md:px-500">
         <Outlet />
       </div>
     </div>
