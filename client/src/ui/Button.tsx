@@ -114,7 +114,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={isLoading}
         className={clsx(
           "inline-flex cursor-pointer items-center justify-center",
-          isTertiary ? "gap-150" : "gap-400",
+          isTertiary ? "gap-150" : "gap-150",
           "rounded-lg transition-colors duration-200",
           "focus:outline-none focus-visible:ring-2",
           "focus-visible:ring-grey-900 focus-visible:ring-offset-2",

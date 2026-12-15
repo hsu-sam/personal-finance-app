@@ -8,6 +8,7 @@ import DeletePotModal from "./modals/DeletePotModal";
 import WithdrawPotModal from "./modals/WithdrawPotModal";
 import DepositPotModal from "./modals/DepositPotModal";
 import { PotsSkeleton } from "./Skeletons/PotSkeleton";
+import emptyState from "../assets/images/svgs/empty.svg";
 
 export default function Pots() {
   const [editingPot, setEditingPot] = useState<Pot | null>(null);
@@ -21,6 +22,13 @@ export default function Pots() {
 
   return (
     <>
+      {pots?.pots.length === 0 && (
+        <img
+          src={emptyState}
+          alt="No pots available"
+          className="mx-auto block h-auto w-full max-w-[600px]"
+        />
+      )}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-300 ">
         {pots?.pots.map((pot) => (
           <div
