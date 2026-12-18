@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkWholeAmount, currencySchema } from "./moneySchemas";
 
 export const recurringSchema = z
   .object({
@@ -10,6 +11,7 @@ export const recurringSchema = z
     amount: z
       .number("Please enter an amount")
       .min(0.01, "Amount must be greater than zero"),
+    currency: currencySchema,
     cycle: z.enum(["weekly", "monthly", "quarterly", "yearly"]),
     hasTrial: z.boolean(),
     nextDue: z.string(),
@@ -19,6 +21,7 @@ export const recurringSchema = z
     reminderDays: z.array(z.number()),
     note: z.string().trim().max(200, "Note must be at most 200 characters"),
   })
+  .superRefine(checkWholeAmount("amount"))
   .superRefine((data, ctx) => {
     if (data.hasTrial && !data.trialEndsAt) {
       ctx.addIssue({

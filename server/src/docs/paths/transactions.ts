@@ -52,7 +52,7 @@ export const transactionPaths: OpenAPIV3.PathsObject = {
       parameters: [
         searchParam,
         sortParam(
-          "latest/oldest by date, aToZ/zToA by name, highest/lowest by signed amount (income sorts above expenses).",
+          "latest/oldest by date, aToZ/zToA by name, highest/lowest by signed value across currencies (income sorts above expenses).",
         ),
         {
           name: "category",

@@ -1,15 +1,17 @@
-import mongoose, { type SortOrder, type Types } from "mongoose";
+import mongoose, { type Types } from "mongoose";
 import Recurring, {
   type IRecurring,
   type RecurringDocument,
   type RecurringKind,
 } from "../models/recurringModels.js";
 import Transaction from "../models/transactionModels.js";
+import type { Rates } from "../models/exchangeRateModel.js";
 import type { UserDocument } from "../models/userModel.js";
 import AppError from "../utils/appError.js";
-import { roundCents } from "../utils/money.js";
+import { withCurrency, type Currency } from "../utils/currency.js";
 import { getBalance } from "./balanceService.js";
 import { addDays, monthRange, today as todayIn } from "./clock.js";
+import { comparableAmount, getRates, sumIn } from "./rateService.js";
 import {
   DUE_SOON_DAYS,
   advance,
@@ -53,6 +55,8 @@ type ListQuery = {
 type GroupTotal = { count: number; total: number };
 
 export type RecurringSummary = {
+  /** What every total below is in. */
+  currency: Currency;
   /** Average per month across active items: the design's "Total Bills". */
   monthlyEstimate: number;
   /** Marked paid (or received) this month. */
@@ -66,13 +70,13 @@ export type RecurringSummary = {
 };
 
 // "latest" means the soonest due date first, as in the design.
-const SORT_FIELDS: Record<RecurringSort, Record<string, SortOrder>> = {
+const SORT_FIELDS: Record<RecurringSort, Record<string, 1 | -1>> = {
   latest: { nextDue: 1 },
   oldest: { nextDue: -1 },
   aToZ: { name: 1 },
   zToA: { name: -1 },
-  highest: { amount: -1 },
-  lowest: { amount: 1 },
+  highest: { comparable: -1 },
+  lowest: { comparable: 1 },
 };
 
 const escapeRegex = (text: string): string =>
@@ -115,11 +119,16 @@ const filterFor = (filter: RecurringFilter, today: Date) => {
   }
 };
 
-const summarize = (items: IRecurring[], today: Date): RecurringSummary => {
+const summarize = (
+  items: IRecurring[],
+  today: Date,
+  currency: Currency,
+  rates: Rates | null,
+): RecurringSummary => {
   const { end } = monthRange(today);
   const group = (selected: IRecurring[]): GroupTotal => ({
     count: selected.length,
-    total: roundCents(selected.reduce((sum, item) => sum + item.amount, 0)),
+    total: sumIn(selected, currency, rates),
   });
   const active = items.filter((item) => item.status === "active");
   const states = new Map(active.map((item) => [item, dueState(item, today)]));
@@ -134,11 +143,14 @@ const summarize = (items: IRecurring[], today: Date): RecurringSummary => {
   );
 
   return {
-    monthlyEstimate: roundCents(
-      active.reduce(
-        (sum, item) => sum + monthlyCost(item.amount, item.cycle),
-        0,
-      ),
+    currency,
+    monthlyEstimate: sumIn(
+      active.map((item) => ({
+        amount: monthlyCost(item.amount, item.cycle),
+        currency: item.currency,
+      })),
+      currency,
+      rates,
     ),
     paid: group(paid),
     upcoming: group(upcoming),
@@ -159,21 +171,30 @@ export const listRecurring = async (
     ...filterFor(filter, today),
   };
 
+  const rates = await getRates();
+  const byAmount = sort === "highest" || sort === "lowest";
+
   const [items, total, all] = await Promise.all([
-    Recurring.find(query)
-      .sort({ ...SORT_FIELDS[sort], _id: 1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
+    Recurring.aggregate<IRecurring>([
+      { $match: query },
+      ...(byAmount
+        ? [{ $addFields: { comparable: comparableAmount(rates) } }]
+        : []),
+      { $sort: { ...SORT_FIELDS[sort], _id: 1 } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+      { $unset: "comparable" },
+    ]),
     Recurring.countDocuments(query),
     // The summary always covers every item, whatever the search or page.
     Recurring.find(base)
-      .select("amount cycle status nextDue lastPaidAt trialEndsAt")
+      .select("amount currency cycle status nextDue lastPaidAt trialEndsAt")
       .lean<IRecurring[]>(),
   ]);
 
   return {
-    items: items.map((item) => toView(item, today)),
-    summary: summarize(all, today),
+    items: items.map((item) => toView(Recurring.hydrate(item), today)),
+    summary: summarize(all.map(withCurrency), today, user.currency, rates),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   };
 };
@@ -194,8 +215,10 @@ export const findOwned = async (
  * Records this cycle's payment: a transaction for the current price (money
  * out for a subscription, in for income), then moves the due date on.
  */
-export const payRecurring = async (user: UserDocument, id: string) =>
-  mongoose.connection.transaction(async (session) => {
+export const payRecurring = async (user: UserDocument, id: string) => {
+  const rates = await getRates();
+
+  return mongoose.connection.transaction(async (session) => {
     const item = await findOwned(user, id, session);
     if (item.status === "paused") {
       throw new AppError("Resume this item before marking it paid", 400);
@@ -203,7 +226,7 @@ export const payRecurring = async (user: UserDocument, id: string) =>
 
     const today = todayIn(user.timezone);
     const isSubscription = item.kind === "subscription";
-    const available = await getBalance(user._id, session);
+    const available = await getBalance(user._id, item.currency, rates, session);
     if (isSubscription && available < item.amount) {
       throw new AppError("Not enough balance to pay this bill", 400);
     }
@@ -216,6 +239,7 @@ export const payRecurring = async (user: UserDocument, id: string) =>
           avatar: item.avatar,
           category: item.category,
           amount: isSubscription ? -item.amount : item.amount,
+          currency: item.currency,
           date: today,
           recurring: true,
           recurringItem: item._id,
@@ -234,9 +258,10 @@ export const payRecurring = async (user: UserDocument, id: string) =>
     return {
       item: toView(item, today),
       transaction,
-      balance: roundCents(available + transaction.amount),
+      balance: await getBalance(user._id, user.currency, rates, session),
     };
   });
+};
 
 /**
  * Deleting the latest payment of a recurring item undoes it: the due date
@@ -276,10 +301,10 @@ export const getHistory = async (user: UserDocument, id: string) => {
   const payments = await Transaction.find({ recurringItem: item._id })
     .sort({ date: -1, _id: -1 })
     .limit(24)
-    .select("name amount date")
+    .select("name amount currency date")
     .lean();
 
-  return { prices: item.prices, payments };
+  return { prices: item.prices, payments: payments.map(withCurrency) };
 };
 
 export const deleteRecurring = async (user: UserDocument, id: string) =>

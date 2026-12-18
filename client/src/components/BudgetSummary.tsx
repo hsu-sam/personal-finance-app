@@ -1,26 +1,28 @@
 import { ArcElement, Chart, DoughnutController, Tooltip } from "chart.js";
 import { useEffect, useRef } from "react";
 import type { Budgets as Budget } from "../types/budget";
+import {
+  formatCurrency,
+  formatShortCurrency,
+  type Currency,
+} from "../utils/money";
 
 Chart.register(ArcElement, DoughnutController, Tooltip);
 
 const EMPTY_BUDGETS: Budget[] = [];
-const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(amount);
-const formatTotal = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(amount);
+
+/**
+ * Font size that keeps text inside the chart's hole, as amounts in naira or
+ * CFA run long. `room` is the hole's width in average characters, as a
+ * percentage of the chart's width.
+ */
+const fitInside = (text: string, room: number, max: string) =>
+  `min(${max}, ${room / text.length}cqw)`;
 
 interface BudgetSummaryProps {
   budgets: Budget[] | undefined;
+  /** What the totals and display amounts are in. */
+  currency: Currency;
   totalSpent: number;
   totalLimit: number;
   layout?: "stacked" | "horizontal";
@@ -29,6 +31,7 @@ interface BudgetSummaryProps {
 
 export default function BudgetSummary({
   budgets,
+  currency,
   totalSpent,
   totalLimit,
   layout = "stacked",
@@ -36,12 +39,14 @@ export default function BudgetSummary({
 }: BudgetSummaryProps) {
   const chartRef = useRef<HTMLCanvasElement>(null);
   const budgetList = budgets ?? EMPTY_BUDGETS;
+  const spentText = formatShortCurrency(totalSpent, currency);
+  const limitText = `of ${formatShortCurrency(totalLimit, currency)} limit`;
   const isHorizontal = layout === "horizontal";
 
   useEffect(() => {
     if (!chartRef.current) return;
 
-    const hasSpending = budgetList.some((budget) => budget.spent > 0);
+    const hasSpending = budgetList.some((budget) => budget.displaySpent > 0);
     const chart = new Chart(chartRef.current, {
       type: "doughnut",
       data: {
@@ -50,7 +55,9 @@ export default function BudgetSummary({
           : ["No spending"],
         datasets: [
           {
-            data: hasSpending ? budgetList.map((budget) => budget.spent) : [1],
+            data: hasSpending
+              ? budgetList.map((budget) => budget.displaySpent)
+              : [1],
             backgroundColor: hasSpending
               ? budgetList.map((budget) => budget.theme)
               : ["#F2F2F2"],
@@ -70,7 +77,7 @@ export default function BudgetSummary({
             enabled: hasSpending,
             callbacks: {
               label: (context) =>
-                `${context.label}: ${formatCurrency(context.parsed)}`,
+                `${context.label}: ${formatCurrency(context.parsed, currency)}`,
             },
           },
         },
@@ -78,7 +85,7 @@ export default function BudgetSummary({
     });
 
     return () => chart.destroy();
-  }, [budgetList]);
+  }, [budgetList, currency]);
 
   return (
     <div
@@ -87,7 +94,7 @@ export default function BudgetSummary({
       }`}
     >
       <div
-        className={`relative mx-auto aspect-square w-full min-w-0 max-w-62  ${
+        className={`@container relative mx-auto aspect-square w-full min-w-0 max-w-62  ${
           isHorizontal ? "md:mx-0 md:max-w-108 md:flex-1" : ""
         }`}
       >
@@ -97,9 +104,17 @@ export default function BudgetSummary({
           aria-label="Doughnut chart showing spending by budget category"
         />
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="text-preset-1 font-bold">{formatTotal(totalSpent)}</p>
-          <p className="text-preset-5 text-grey-500">
-            of {formatTotal(totalLimit)} limit
+          <p
+            className="text-preset-1 font-bold"
+            style={{ fontSize: fitInside(spentText, 110, "2rem") }}
+          >
+            {spentText}
+          </p>
+          <p
+            className="text-preset-5 text-grey-500"
+            style={{ fontSize: fitInside(limitText, 125, "0.75rem") }}
+          >
+            {limitText}
           </p>
         </div>
       </div>
@@ -114,7 +129,7 @@ export default function BudgetSummary({
             budgetList.map((budget) => (
               <div
                 key={budget._id}
-                className="flex items-center justify-between gap-200 border-b border-grey-100 py-200 last:border-b-0"
+                className="flex flex-wrap items-center justify-between gap-x-200 gap-y-100 border-b border-grey-100 py-200 last:border-b-0"
               >
                 <div className="flex min-w-0 items-center gap-200">
                   <div
@@ -124,17 +139,17 @@ export default function BudgetSummary({
                   <p className="truncate text-preset-4">{budget.category}</p>
                 </div>
                 {showSpent ? (
-                  <div className="flex shrink-0 items-center gap-100">
+                  <div className="ml-auto flex shrink-0 items-center gap-100">
                     <p className="text-preset-3">
-                      {formatCurrency(budget.spent)}
+                      {formatCurrency(budget.displaySpent, currency)}
                     </p>
                     <p className="text-preset-5 text-grey-500">
-                      of {formatCurrency(budget.maximum)}
+                      of {formatCurrency(budget.displayMaximum, currency)}
                     </p>
                   </div>
                 ) : (
-                  <p className="shrink-0 text-preset-3">
-                    {formatCurrency(budget.maximum)}
+                  <p className="ml-auto shrink-0 text-preset-3">
+                    {formatCurrency(budget.displayMaximum, currency)}
                   </p>
                 )}
               </div>

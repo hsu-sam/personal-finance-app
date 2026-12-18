@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { currencyField } from "../utils/currency.js";
 import { THEME_COLORS } from "./themes.js";
 
 const potSchema = new mongoose.Schema(
@@ -26,6 +27,8 @@ const potSchema = new mongoose.Schema(
       default: 0,
       min: [0, "Pot total cannot be negative"],
     },
+    // Applies to both target and total.
+    currency: currencyField,
     theme: {
       type: String,
       enum: {

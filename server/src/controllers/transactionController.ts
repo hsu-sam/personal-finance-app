@@ -13,8 +13,9 @@ import {
 } from "../services/transactionService.js";
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
+import type { Currency } from "../utils/currency.js";
 import { roundCents } from "../utils/money.js";
-import { parseDay, parsePositiveInt } from "../utils/parse.js";
+import { parseCurrency, parseDay, parsePositiveInt } from "../utils/parse.js";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -82,6 +83,7 @@ const parsePastDay = (value: unknown, timezone: string): Date => {
 type TransactionInput = {
   name?: string;
   amount?: number;
+  currency?: Currency;
   category?: TransactionCategory;
   date?: Date;
   note?: string;
@@ -97,6 +99,9 @@ const parseInput = (
 ): TransactionInput => ({
   ...(body.name !== undefined && { name: body.name as string }),
   ...(body.amount !== undefined && { amount: parseSignedAmount(body.amount) }),
+  ...(body.currency !== undefined && {
+    currency: parseCurrency(body.currency),
+  }),
   ...(body.category !== undefined && {
     category: body.category as TransactionCategory,
   }),
@@ -112,6 +117,7 @@ export const createTransaction = catchAsync(async (req, res) => {
 
   const transaction = await Transaction.create({
     date: today(req.user.timezone),
+    currency: req.user.currency,
     ...input,
     user: req.user._id,
   });

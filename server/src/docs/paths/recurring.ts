@@ -49,7 +49,7 @@ export const recurringPaths: OpenAPIV3.PathsObject = {
           name: "sort",
           in: "query",
           description:
-            "latest = soonest due first, oldest = latest due first, aToZ/zToA by name, highest/lowest by amount.",
+            "latest = soonest due first, oldest = latest due first, aToZ/zToA by name, highest/lowest by value across currencies.",
           schema: {
             type: "string",
             enum: ["latest", "oldest", "aToZ", "zToA", "highest", "lowest"],
@@ -212,6 +212,7 @@ export const recurringPaths: OpenAPIV3.PathsObject = {
                   _id: ref("ObjectId"),
                   name: { type: "string" },
                   amount: { type: "number" },
+                  currency: ref("Currency"),
                   date: { type: "string", format: "date-time" },
                 },
               },

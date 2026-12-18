@@ -3,6 +3,7 @@ import { ActionSelect } from "../ui/ActionSelect";
 import { useState } from "react";
 import EditBudgetModal from "./modals/EditBudgetModal";
 import { useGetBudgets } from "../hooks/useBudget";
+import { useUserCurrency } from "../hooks/useCurrency";
 import { formatDate } from "../utils/date";
 import { NavLink } from "react-router";
 import BudgetSummary from "./BudgetSummary";
@@ -15,6 +16,7 @@ import { formatCurrency, formatSignedCurrency } from "../utils/money";
 export default function Budgets() {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [deletingBudget, setDeletingBudget] = useState<Budget | null>(null);
+  const userCurrency = useUserCurrency();
   const { data: budgets, isPending } = useGetBudgets();
 
   if (isPending) return <BudgetsSkeleton />;
@@ -24,6 +26,7 @@ export default function Budgets() {
       <section className="flex h-fit flex-1 flex-col gap-400 rounded-xl bg-white p-400 min-w-85.75">
         <BudgetSummary
           budgets={budgets?.budgets}
+          currency={budgets?.summary.currency ?? userCurrency}
           totalSpent={budgets?.summary.totalSpent ?? 0}
           totalLimit={budgets?.summary.totalLimit ?? 0}
         />
@@ -60,7 +63,7 @@ export default function Budgets() {
             </div>
             <div className="flex flex-col gap-200">
               <p className="text-preset-4 text-grey-500 text-start">
-                Maximum of {formatCurrency(budget.maximum)}
+                Maximum of {formatCurrency(budget.maximum, budget.currency)}
               </p>
               <div
                 className="w-full h-400 bg-beige-100 rounded-sm p-[4px]"
@@ -87,7 +90,7 @@ export default function Budgets() {
                   <div className="flex flex-col gap-[4px]">
                     <p className="text-preset-5 text-grey-500">Spent</p>
                     <p className="text-preset-4-bold">
-                      {formatCurrency(budget.spent)}
+                      {formatCurrency(budget.spent, budget.currency)}
                     </p>
                   </div>
                 </div>
@@ -96,7 +99,7 @@ export default function Budgets() {
                   <div className="flex flex-col gap-[4px]">
                     <p className="text-preset-5 text-grey-500">Remaining</p>
                     <p className="text-preset-4-bold">
-                      {formatCurrency(budget.remaining)}
+                      {formatCurrency(budget.remaining, budget.currency)}
                     </p>
                   </div>
                 </div>
@@ -132,7 +135,10 @@ export default function Budgets() {
                         </div>
                         <div className="flex min-w-17 flex-col gap-[4px]">
                           <p className="text-preset-5-bold text-end">
-                            {formatSignedCurrency(spending.amount)}
+                            {formatSignedCurrency(
+                              spending.amount,
+                              spending.currency,
+                            )}
                           </p>
                           <p className="text-preset-5 text-grey-500 text-end">
                             {formatDate(spending.date)}

@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { currencyField } from "../utils/currency.js";
 
 export const TRANSACTION_CATEGORIES = [
   "Entertainment",
@@ -52,6 +53,7 @@ const transactionSchema = new mongoose.Schema(
         message: "Amount cannot be zero",
       },
     },
+    currency: currencyField,
     recurring: {
       type: Boolean,
       default: false,

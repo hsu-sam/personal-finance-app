@@ -38,9 +38,10 @@ export const potPaths: OpenAPIV3.PathsObject = {
           dataBody(
             {
               pots: { type: "array", items: ref("Pot") },
+              currency: ref("Currency"),
               total_saved: {
                 type: "number",
-                description: "Sum of the user's saved amounts across all pots.",
+                description: "Sum of all pots, converted to `currency`.",
               },
             },
             { results: { type: "integer" } },
@@ -88,7 +89,7 @@ export const potPaths: OpenAPIV3.PathsObject = {
       security,
       summary: "Edit a pot",
       description:
-        "Only name, target and theme can change. `total` changes through deposit and withdraw.",
+        "Only name, target and theme can change, and currency while the pot is empty. `total` changes through deposit and withdraw.",
       requestBody: jsonBody(ref("PotInput"), {
         name: "Concert Ticket",
         target: 150,
@@ -125,7 +126,7 @@ export const potPaths: OpenAPIV3.PathsObject = {
       security,
       summary: "Add money to a pot",
       description:
-        "Moves the amount from the user's balance into the pot. Fails if the calculated balance is too low.",
+        "Moves the amount, in the pot's currency, from the user's balance into the pot. Fails if the calculated balance is too low.",
       requestBody: amountBody,
       responses: {
         200: potWithBalance,

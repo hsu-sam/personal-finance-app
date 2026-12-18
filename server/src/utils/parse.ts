@@ -1,4 +1,5 @@
 import AppError from "./appError.js";
+import { CURRENCIES, DEFAULT_CURRENCY, type Currency } from "./currency.js";
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -47,3 +48,6 @@ export const parseOneOf = <T extends string>(
   }
   return value as T;
 };
+
+export const parseCurrency = (value: unknown): Currency =>
+  parseOneOf(value, CURRENCIES, "currency", DEFAULT_CURRENCY);

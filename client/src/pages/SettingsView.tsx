@@ -2,10 +2,13 @@ import clsx from "clsx";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useUser } from "../features/authentication/useUser";
+import { useUpdateCurrency } from "../hooks/useCurrency";
 import { useUpdateNotifications } from "../hooks/useNotifications";
 import { getErrorMessage } from "../services/getErrorMessage";
 import type { User } from "../types/usert";
 import { Button } from "../ui/Button";
+import { Dropdown } from "../ui/Dropdown";
+import { CURRENCY_OPTIONS } from "../utils/money";
 
 function Toggle({
   label,
@@ -99,6 +102,65 @@ function NotificationSettings({ user }: { user: User }) {
   );
 }
 
+const currencyOptions = CURRENCY_OPTIONS.map(({ value, label }) => ({
+  value,
+  label,
+}));
+
+function CurrencySettings({ user }: { user: User }) {
+  const [currency, setCurrency] = useState(user.currency);
+  const { mutate: save, isPending } = useUpdateCurrency();
+
+  const onSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    save(currency, {
+      onSuccess: () => toast.success("Currency saved."),
+      onError: (error) => toast.error(getErrorMessage(error)),
+    });
+  };
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="flex flex-col gap-300 rounded-xl bg-white p-300 md:p-400"
+    >
+      <div className="flex flex-col gap-100">
+        <h2 className="text-preset-2">Currency</h2>
+        <p className="text-preset-4 text-grey-500">
+          Your Overview and combined totals are converted to this currency at
+          the latest daily rate. Each amount you enter keeps the currency you
+          entered it in.
+        </p>
+      </div>
+
+      <Dropdown
+        label="Show totals in"
+        options={currencyOptions}
+        value={currency}
+        onChange={setCurrency}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-200">
+        <Button
+          type="submit"
+          isLoading={isPending}
+          disabled={isPending || currency === user.currency}
+        >
+          Save Changes
+        </Button>
+        <a
+          href="https://www.exchangerate-api.com"
+          target="_blank"
+          rel="noreferrer"
+          className="text-preset-5 text-grey-500 underline hover:text-grey-900"
+        >
+          Rates By Exchange Rate API
+        </a>
+      </div>
+    </form>
+  );
+}
+
 export default function SettingsView() {
   const { user } = useUser();
 
@@ -109,6 +171,7 @@ export default function SettingsView() {
       </header>
 
       <div className="flex max-w-160 flex-col gap-300">
+        {user && <CurrencySettings key={`currency-${user._id}`} user={user} />}
         {user && <NotificationSettings key={user._id} user={user} />}
 
         {user && (

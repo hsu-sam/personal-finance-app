@@ -1,7 +1,8 @@
 import Modal from "../../ui/Modal";
 import type { Pots } from "../../types/pots";
 import { Button } from "../../ui/Button";
-import { Input } from "../../ui/Input";
+import { MoneyInput } from "../../ui/MoneyInput";
+import { formatShortCurrency } from "../../utils/money";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -78,16 +79,17 @@ export default function WithdrawPotModal({
         </div>
         <div className="flex items-center justify-between">
           <p className="text-preset-5-bold">{pot.progression}%</p>
-          <p className="text-preset-5">Target of ${pot.target}</p>
+          <p className="text-preset-5">
+            Target of {formatShortCurrency(pot.target, pot.currency)}
+          </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-200">
-        <Input
+        <MoneyInput
           label="Amount"
           placeholder="e.g. 10"
-          startIcon="$"
-          type="number"
+          currency={pot.currency}
           {...register("amount", { valueAsNumber: true })}
           error={errors.amount?.message}
         />

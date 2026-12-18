@@ -302,4 +302,28 @@ export const userPaths: OpenAPIV3.PathsObject = {
       },
     },
   },
+
+  "/users/me/currency": {
+    patch: {
+      operationId: "updateCurrency",
+      tags,
+      summary: "Change the currency totals are shown in",
+      description:
+        "Saved amounts keep their own currency; only combined totals are converted, at the latest daily rate.",
+      security: authenticated,
+      requestBody: jsonBody(
+        {
+          type: "object",
+          required: ["currency"],
+          properties: { currency: ref("Currency") },
+        },
+        { currency: "NGN" },
+      ),
+      responses: {
+        200: json("The updated user", dataBody({ user: ref("User") })),
+        400: errorRef("ValidationError"),
+        ...protectedErrors,
+      },
+    },
+  },
 };

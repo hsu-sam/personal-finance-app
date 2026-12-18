@@ -1,3 +1,4 @@
+import type { Currency } from "../utils/money";
 import type { Pagination } from "./transaction";
 
 export type RecurringKind = "subscription" | "income";
@@ -48,6 +49,7 @@ export interface Recurring {
   nextDue: string;
   lastPaidAt?: string;
   amount: number;
+  currency: Currency;
   prices: PriceChange[];
   trialEndsAt?: string;
   status: "active" | "paused";
@@ -65,6 +67,7 @@ export interface GroupTotal {
 }
 
 export interface RecurringSummary {
+  currency: Currency;
   monthlyEstimate: number;
   paid: GroupTotal;
   upcoming: GroupTotal;
@@ -103,13 +106,20 @@ export interface PayResponse {
 
 export interface RecurringHistory {
   prices: PriceChange[];
-  payments: { _id: string; name: string; amount: number; date: string }[];
+  payments: {
+    _id: string;
+    name: string;
+    amount: number;
+    currency: Currency;
+    date: string;
+  }[];
 }
 
 export interface RecurringPayload {
   kind?: RecurringKind;
   name?: string;
   amount?: number;
+  currency?: Currency;
   cycle?: Cycle;
   /** YYYY-MM-DD */
   nextDue?: string;

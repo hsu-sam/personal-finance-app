@@ -8,6 +8,7 @@ import { getErrorMessage } from "../services/getErrorMessage";
 import {
   RECURRING_FILTERS,
   RECURRING_SORTS,
+  type GroupTotal,
   type Recurring,
   type RecurringFilter,
   type RecurringKind,
@@ -18,7 +19,7 @@ import { ActionSelect } from "../ui/ActionSelect";
 import { DataTable, type Column } from "../ui/DataTable";
 import { Dropdown } from "../ui/Dropdown";
 import { SearchInput } from "../ui/SearchInput";
-import { formatCurrency } from "../utils/money";
+import { formatCurrency, type Currency } from "../utils/money";
 import Avatar from "./Avatar";
 import Pagination from "./Pagination";
 import RecurringStatus from "./RecurringStatus";
@@ -45,8 +46,8 @@ const isSort = (value: string | null): value is RecurringSort =>
 const isFilter = (value: string | null): value is RecurringFilter =>
   RECURRING_FILTERS.some((filter) => filter.value === value);
 
-const groupText = ({ count, total }: { count: number; total: number }) =>
-  `${count} (${formatCurrency(total)})`;
+const groupText = ({ count, total }: GroupTotal, currency: Currency) =>
+  `${count} (${formatCurrency(total, currency)})`;
 
 function SummaryCards({
   summary,
@@ -60,15 +61,22 @@ function SummaryCards({
     ? [
         {
           label: isIncome ? "Received" : "Paid Bills",
-          value: groupText(summary.paid),
+          value: groupText(summary.paid, summary.currency),
         },
-        { label: "Total Upcoming", value: groupText(summary.upcoming) },
-        { label: "Due Soon", value: groupText(summary.dueSoon), urgent: true },
+        {
+          label: "Total Upcoming",
+          value: groupText(summary.upcoming, summary.currency),
+        },
+        {
+          label: "Due Soon",
+          value: groupText(summary.dueSoon, summary.currency),
+          urgent: true,
+        },
         ...(summary.overdue.count > 0
           ? [
               {
                 label: "Overdue",
-                value: groupText(summary.overdue),
+                value: groupText(summary.overdue, summary.currency),
                 urgent: true,
               },
             ]
@@ -86,7 +94,7 @@ function SummaryCards({
           </p>
           {summary ? (
             <p className="text-preset-1">
-              {formatCurrency(summary.monthlyEstimate)}
+              {formatCurrency(summary.monthlyEstimate, summary.currency)}
             </p>
           ) : (
             <TotalBillsSkeleton />
@@ -211,7 +219,7 @@ export default function RecurringBills({
                 : "text-grey-900",
             )}
           >
-            {formatCurrency(item.amount)}
+            {formatCurrency(item.amount, item.currency)}
           </span>
           <span className="@xl:hidden">
             <RecurringStatus item={item} />

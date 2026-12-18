@@ -5,8 +5,19 @@ import Transaction, {
   type TransactionCategory,
 } from "../models/transactionModels.js";
 import type { UserDocument } from "../models/userModel.js";
+import {
+  CURRENCY_OR_DEFAULT,
+  withCurrency,
+  type Currency,
+} from "../utils/currency.js";
 import { roundCents } from "../utils/money.js";
 import { monthRange, today } from "./clock.js";
+import {
+  convert,
+  getRates,
+  sumIn,
+  type CurrencyAmount,
+} from "./rateService.js";
 
 const LATEST_SPENDING_COUNT = 3;
 
@@ -14,6 +25,7 @@ type LatestTransaction = {
   name: string;
   avatar?: string;
   amount: number;
+  currency: Currency;
   date: Date;
 };
 
@@ -21,28 +33,34 @@ export type BudgetWithSpending = {
   _id: Types.ObjectId;
   category: TransactionCategory;
   maximum: number;
+  /** Applies to maximum, spent and remaining. */
+  currency: Currency;
   theme: ThemeColor;
   spent: number;
   remaining: number;
   progression: number;
+  /** `spent` and `maximum` in the user's currency, for combined totals. */
+  displaySpent: number;
+  displayMaximum: number;
   latestSpending: LatestTransaction[];
 };
 
 export type BudgetsSummary = {
+  currency: Currency;
   totalSpent: number;
   totalLimit: number;
 };
 
-/** Money spent per category during the user's current month. */
+/** Money spent per category and currency during the user's current month. */
 const spentByCategory = async (
   user: UserDocument,
   categories: TransactionCategory[],
-): Promise<Map<TransactionCategory, number>> => {
+): Promise<Map<TransactionCategory, CurrencyAmount[]>> => {
   const { start, end } = monthRange(today(user.timezone));
 
   const totals = await Transaction.aggregate<{
     _id: TransactionCategory;
-    spent: number;
+    spent: CurrencyAmount[];
   }>([
     {
       $match: {
@@ -53,10 +71,21 @@ const spentByCategory = async (
         date: { $gte: start, $lt: end },
       },
     },
-    { $group: { _id: "$category", spent: { $sum: { $abs: "$amount" } } } },
+    {
+      $group: {
+        _id: { category: "$category", currency: CURRENCY_OR_DEFAULT },
+        amount: { $sum: { $abs: "$amount" } },
+      },
+    },
+    {
+      $group: {
+        _id: "$_id.category",
+        spent: { $push: { currency: "$_id.currency", amount: "$amount" } },
+      },
+    },
   ]);
 
-  return new Map(totals.map(({ _id, spent }) => [_id, roundCents(spent)]));
+  return new Map(totals.map(({ _id, spent }) => [_id, spent]));
 };
 
 export const addSpending = async (
@@ -65,7 +94,8 @@ export const addSpending = async (
 ): Promise<BudgetWithSpending[]> => {
   const categories = budgets.map((budget) => budget.category);
 
-  const [spent, latest] = await Promise.all([
+  const [rates, spent, latest] = await Promise.all([
+    getRates(),
     spentByCategory(user, categories),
     Promise.all(
       categories.map((category) =>
@@ -76,19 +106,22 @@ export const addSpending = async (
         })
           .sort({ date: -1 })
           .limit(LATEST_SPENDING_COUNT)
-          .select("-_id name avatar amount date")
+          .select("-_id name avatar amount currency date")
           .lean<LatestTransaction[]>(),
       ),
     ),
   ]);
 
   return budgets.map((budget, index) => {
-    const budgetSpent = spent.get(budget.category) ?? 0;
+    const { currency } = budget;
+    const spending = spent.get(budget.category) ?? [];
+    const budgetSpent = sumIn(spending, currency, rates);
 
     return {
       _id: budget._id,
       category: budget.category,
       maximum: budget.maximum,
+      currency,
       theme: budget.theme,
       spent: budgetSpent,
       remaining: roundCents(Math.max(budget.maximum - budgetSpent, 0)),
@@ -96,7 +129,9 @@ export const addSpending = async (
         roundCents((budgetSpent / budget.maximum) * 100),
         100,
       ),
-      latestSpending: latest[index],
+      displaySpent: sumIn(spending, user.currency, rates),
+      displayMaximum: convert(budget.maximum, currency, user.currency, rates),
+      latestSpending: latest[index].map(withCurrency),
     };
   });
 };
@@ -110,11 +145,12 @@ export const getBudgetsWithSummary = async (
   return {
     budgets,
     summary: {
+      currency: user.currency,
       totalSpent: roundCents(
-        budgets.reduce((sum, budget) => sum + budget.spent, 0),
+        budgets.reduce((sum, budget) => sum + budget.displaySpent, 0),
       ),
       totalLimit: roundCents(
-        budgets.reduce((sum, budget) => sum + budget.maximum, 0),
+        budgets.reduce((sum, budget) => sum + budget.displayMaximum, 0),
       ),
     },
   };

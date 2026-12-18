@@ -17,6 +17,9 @@ import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
 import { Input } from "../../ui/Input";
 import Modal from "../../ui/Modal";
+import { useUserCurrency } from "../../hooks/useCurrency";
+import { MoneyInput } from "../../ui/MoneyInput";
+import type { Currency } from "../../utils/money";
 import { TRANSACTION_CATEGORIES } from "../../utils/transactionCategory";
 
 interface TransactionFormModalProps {
@@ -36,12 +39,16 @@ const TYPES = [
   { value: "income", label: "Money in" },
 ] as const;
 
-const toFormValues = (transaction?: Transaction): TransactionFormData =>
+const toFormValues = (
+  currency: Currency,
+  transaction?: Transaction,
+): TransactionFormData =>
   transaction
     ? {
         type: transaction.amount < 0 ? "expense" : "income",
         name: transaction.name,
         amount: Math.abs(transaction.amount),
+        currency: transaction.currency,
         category: transaction.category,
         date: transaction.date.slice(0, 10),
         note: transaction.note ?? "",
@@ -50,6 +57,7 @@ const toFormValues = (transaction?: Transaction): TransactionFormData =>
         type: "expense",
         name: "",
         amount: Number.NaN,
+        currency,
         category: "General",
         date: todayInBrowser(),
         note: "",
@@ -71,6 +79,7 @@ export default function TransactionFormModal({
   onClose,
   transaction,
 }: TransactionFormModalProps) {
+  const currency = useUserCurrency();
   const isEditing = Boolean(transaction);
   const { mutate: create, isPending: isCreating } = useCreateTransaction();
   const { mutate: edit, isPending: isEditingPending } = useEditTransaction();
@@ -84,13 +93,13 @@ export default function TransactionFormModal({
     formState: { errors, isDirty },
   } = useForm<TransactionFormData>({
     resolver: zodResolver(transactionSchema),
-    defaultValues: toFormValues(transaction),
+    defaultValues: toFormValues(currency, transaction),
   });
 
   const callbacks = {
     onSuccess: () => {
       toast.success(isEditing ? "Transaction updated." : "Transaction added.");
-      reset(toFormValues());
+      reset(toFormValues(currency));
       onClose();
     },
     onError: (error: Error) => toast.error(getErrorMessage(error)),
@@ -155,16 +164,19 @@ export default function TransactionFormModal({
           {...register("name")}
           error={errors.name?.message}
         />
-        <Input
-          label="Amount"
-          placeholder="e.g. 55.50"
-          startIcon="$"
-          type="number"
-          step="0.01"
-          min="0.01"
-          inputMode="decimal"
-          {...register("amount", { valueAsNumber: true })}
-          error={errors.amount?.message}
+        <Controller
+          control={control}
+          name="currency"
+          render={({ field }) => (
+            <MoneyInput
+              label="Amount"
+              placeholder="e.g. 55.50"
+              {...register("amount", { valueAsNumber: true })}
+              error={errors.amount?.message}
+              currency={field.value}
+              onCurrencyChange={field.onChange}
+            />
+          )}
         />
         <Controller
           control={control}

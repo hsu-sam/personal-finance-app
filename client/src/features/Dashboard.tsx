@@ -14,6 +14,7 @@ import {
 import ManageIncomeModal from "../components/modals/ManageIncomeModal";
 import RecurringFormModal from "../components/modals/RecurringFormModal";
 import { useGetBudgets } from "../hooks/useBudget";
+import { useUserCurrency } from "../hooks/useCurrency";
 import { useSummary } from "../hooks/useDashboard";
 import { usePots } from "../hooks/usePots";
 import { useRecurringList } from "../hooks/useRecurring";
@@ -149,7 +150,10 @@ export default function Dashboard() {
   const [isIncomeOpen, setIsIncomeOpen] = useState(false);
   const [isAddingSubscription, setIsAddingSubscription] = useState(false);
 
+  const userCurrency = useUserCurrency();
+
   const summary = data?.summary;
+  const summaryCurrency = summary?.currency ?? userCurrency;
   const visiblePots = pots?.pots.slice(0, MAX_POTS);
   const isNewUser =
     summary !== undefined &&
@@ -197,7 +201,7 @@ export default function Dashboard() {
                 summary && summary.balance < 0 && "text-red",
               )}
             >
-              {formatCurrency(summary?.balance)}
+              {formatCurrency(summary?.balance, summaryCurrency)}
             </p>
           )}
         </div>
@@ -219,7 +223,9 @@ export default function Dashboard() {
           {isSummaryPending ? (
             <AmountSkeleton label="Loading income" />
           ) : (
-            <p className="text-preset-1">{formatCurrency(summary?.income)}</p>
+            <p className="text-preset-1">
+              {formatCurrency(summary?.income, summaryCurrency)}
+            </p>
           )}
         </div>
         <div className="flex flex-col gap-150 rounded-xl bg-white p-250 md:p-300">
@@ -227,7 +233,9 @@ export default function Dashboard() {
           {isSummaryPending ? (
             <AmountSkeleton label="Loading expenses" />
           ) : (
-            <p className="text-preset-1">{formatCurrency(summary?.expenses)}</p>
+            <p className="text-preset-1">
+              {formatCurrency(summary?.expenses, summaryCurrency)}
+            </p>
           )}
         </div>
       </div>
@@ -244,7 +252,10 @@ export default function Dashboard() {
                     <AmountSkeleton label="Loading total saved" tone="muted" />
                   ) : (
                     <p className="text-preset-1">
-                      {formatCurrency(pots?.total_saved)}
+                      {formatCurrency(
+                        pots?.total_saved,
+                        pots?.currency ?? userCurrency,
+                      )}
                     </p>
                   )}
                 </div>
@@ -255,23 +266,24 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <ul className="grid flex-1 grid-cols-2 gap-200">
-                  {visiblePots?.map((pot) => (
-                    <li key={pot._id} className="flex gap-200">
-                      <span
-                        aria-hidden="true"
-                        className="min-h-10.75 w-[4px] rounded-lg"
-                        style={{ backgroundColor: pot.theme }}
-                      />
-                      <span className="flex min-w-0 flex-col gap-[4px]">
-                        <span className="truncate text-preset-5 text-grey-500">
-                          {pot.name}
+                  {pots &&
+                    visiblePots?.map((pot) => (
+                      <li key={pot._id} className="flex gap-200">
+                        <span
+                          aria-hidden="true"
+                          className="min-h-10.75 w-[4px] rounded-lg"
+                          style={{ backgroundColor: pot.theme }}
+                        />
+                        <span className="flex min-w-0 flex-col gap-[4px]">
+                          <span className="truncate text-preset-5 text-grey-500">
+                            {pot.name}
+                          </span>
+                          <span className="text-preset-4-bold">
+                            {formatCurrency(pot.displayTotal, pots.currency)}
+                          </span>
                         </span>
-                        <span className="text-preset-4-bold">
-                          {formatCurrency(pot.total)}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
+                      </li>
+                    ))}
                 </ul>
               )}
             </div>
@@ -305,7 +317,10 @@ export default function Dashboard() {
                             : "text-grey-900",
                         )}
                       >
-                        {formatSignedCurrency(transaction.amount)}
+                        {formatSignedCurrency(
+                          transaction.amount,
+                          transaction.currency,
+                        )}
                       </span>
                       <span className="text-preset-5 text-grey-500">
                         {formatDate(transaction.date)}
@@ -329,6 +344,7 @@ export default function Dashboard() {
             ) : (
               <BudgetSummary
                 budgets={budgets?.budgets}
+                currency={budgets?.summary.currency ?? userCurrency}
                 totalSpent={budgets?.summary.totalSpent ?? 0}
                 totalLimit={budgets?.summary.totalLimit ?? 0}
                 layout="horizontal"
@@ -361,7 +377,10 @@ export default function Dashboard() {
                           </span>
                         </span>
                         <span className="text-preset-4-bold">
-                          {formatCurrency(row.value)}
+                          {formatCurrency(
+                            row.value,
+                            bills?.summary.currency ?? userCurrency,
+                          )}
                         </span>
                       </li>
                     </div>

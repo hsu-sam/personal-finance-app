@@ -59,7 +59,10 @@ export default function ManageIncomeModal({
             <p className="text-preset-4 text-grey-500">
               Expected per month:{" "}
               <span className="text-preset-4-bold text-grey-900">
-                {formatCurrency(data.summary.monthlyEstimate)}
+                {formatCurrency(
+                  data.summary.monthlyEstimate,
+                  data.summary.currency,
+                )}
               </span>
             </p>
             <ul className="flex flex-col divide-y divide-grey-100">
@@ -83,7 +86,7 @@ export default function ManageIncomeModal({
                   </div>
                   <div className="flex flex-col items-end gap-100">
                     <span className="text-preset-4-bold text-green">
-                      +{formatCurrency(item.amount)}
+                      +{formatCurrency(item.amount, item.currency)}
                     </span>
                     <Button
                       size="sm"

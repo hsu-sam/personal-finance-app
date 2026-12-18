@@ -1,4 +1,5 @@
 import Modal from "../../ui/Modal";
+import { MoneyInput } from "../../ui/MoneyInput";
 import { Input } from "../../ui/Input";
 import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
@@ -38,6 +39,7 @@ export default function EditPotModal({
   } = useForm<PotFormData>({
     resolver: zodResolver(potSchema),
     defaultValues: {
+      currency: pot.currency,
       name: pot.name,
       target: pot.target,
       theme: pot.theme,
@@ -74,13 +76,25 @@ export default function EditPotModal({
           {...register("name")}
           error={errors.name?.message}
         />
-        <Input
-          label="Target"
-          placeholder="e.g. 2000"
-          startIcon="$"
-          type="number"
-          {...register("target", { valueAsNumber: true })}
-          error={errors.target?.message}
+        <Controller
+          control={control}
+          name="currency"
+          render={({ field }) => (
+            <MoneyInput
+              label="Target"
+              placeholder="e.g. 2000"
+              {...register("target", { valueAsNumber: true })}
+              error={errors.target?.message}
+              currency={field.value}
+              // Money already saved can't switch currency.
+              onCurrencyChange={pot.total === 0 ? field.onChange : undefined}
+              description={
+                pot.total === 0
+                  ? undefined
+                  : "Empty the pot to change its currency."
+              }
+            />
+          )}
         />
         <Controller
           control={control}

@@ -1,3 +1,5 @@
+import type { Currency } from "../utils/money";
+
 export const TRANSACTION_SORTS = [
   { value: "latest", label: "Latest" },
   { value: "oldest", label: "Oldest" },
@@ -17,6 +19,7 @@ export interface Transaction {
   date: string;
   /** Negative for money out, positive for money in. */
   amount: number;
+  currency: Currency;
   recurring: boolean;
   note?: string;
   excludeFromStats?: boolean;
@@ -51,6 +54,7 @@ export interface TransactionPayload {
   name: string;
   /** Signed: negative for money out. */
   amount: number;
+  currency: Currency;
   category: string;
   /** YYYY-MM-DD */
   date: string;

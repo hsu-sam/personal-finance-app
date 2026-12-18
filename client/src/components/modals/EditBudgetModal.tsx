@@ -3,8 +3,8 @@ import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
-import { Input } from "../../ui/Input";
 import Modal from "../../ui/Modal";
+import { MoneyInput } from "../../ui/MoneyInput";
 import { useEditBudget } from "../../hooks/useBudget";
 import { budgetSchema, type BudgetFormData } from "../../schemas/budgetSchemas";
 import { getErrorMessage } from "../../services/getErrorMessage";
@@ -44,6 +44,7 @@ export default function EditBudgetModal({
   } = useForm<BudgetFormData>({
     resolver: zodResolver(budgetSchema),
     defaultValues: {
+      currency: budget.currency,
       category: budget.category,
       maximum: budget.maximum,
       theme: budget.theme,
@@ -88,13 +89,19 @@ export default function EditBudgetModal({
             />
           )}
         />
-        <Input
-          label="Maximum Spend"
-          type="number"
-          placeholder="e.g. 2000"
-          startIcon="$"
-          {...register("maximum", { valueAsNumber: true })}
-          error={errors.maximum?.message}
+        <Controller
+          control={control}
+          name="currency"
+          render={({ field }) => (
+            <MoneyInput
+              label="Maximum Spend"
+              placeholder="e.g. 2000"
+              {...register("maximum", { valueAsNumber: true })}
+              error={errors.maximum?.message}
+              currency={field.value}
+              onCurrencyChange={field.onChange}
+            />
+          )}
         />
         <Controller
           control={control}

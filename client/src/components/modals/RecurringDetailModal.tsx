@@ -64,7 +64,9 @@ export default function RecurringDetailModal({
           className="size-500"
         />
         <div className="flex flex-col gap-50">
-          <p className="text-preset-2">{formatCurrency(item.amount)}</p>
+          <p className="text-preset-2">
+            {formatCurrency(item.amount, item.currency)}
+          </p>
           <RecurringStatus item={item} />
         </div>
       </div>
@@ -81,9 +83,12 @@ export default function RecurringDetailModal({
         )}
         <Row
           label="Per month (average)"
-          value={formatCurrency(item.monthlyCost)}
+          value={formatCurrency(item.monthlyCost, item.currency)}
         />
-        <Row label="Per year" value={formatCurrency(item.annualCost)} />
+        <Row
+          label="Per year"
+          value={formatCurrency(item.annualCost, item.currency)}
+        />
         <Row
           label={isIncome ? "Last received" : "Last paid"}
           value={item.lastPaidAt ? formatDate(item.lastPaidAt) : "Not yet"}
@@ -101,7 +106,7 @@ export default function RecurringDetailModal({
               <li key={price.from} className="flex justify-between">
                 <span>From {formatDate(price.from)}</span>
                 <span className="text-grey-900">
-                  {formatCurrency(price.amount)}
+                  {formatCurrency(price.amount, item.currency)}
                 </span>
               </li>
             ))}
@@ -119,7 +124,7 @@ export default function RecurringDetailModal({
               <li key={payment._id} className="flex justify-between">
                 <span>{formatDate(payment.date)}</span>
                 <span className="text-grey-900">
-                  {formatSignedCurrency(payment.amount)}
+                  {formatSignedCurrency(payment.amount, payment.currency)}
                 </span>
               </li>
             ))}

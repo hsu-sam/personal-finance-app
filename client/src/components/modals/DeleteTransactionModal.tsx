@@ -34,7 +34,7 @@ export default function DeleteTransactionModal({
       isOpen={isOpen}
       onClose={onClose}
       title={`Delete ‘${transaction.name}’?`}
-      description={`This removes the ${formatSignedCurrency(transaction.amount)} transaction and updates your balance. This can't be undone.`}
+      description={`This removes the ${formatSignedCurrency(transaction.amount, transaction.currency)} transaction and updates your balance. This can't be undone.`}
     >
       <Button
         type="button"

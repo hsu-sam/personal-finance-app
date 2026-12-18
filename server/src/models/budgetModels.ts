@@ -1,4 +1,5 @@
 import mongoose, { Schema, type HydratedDocument, type Types } from "mongoose";
+import { currencyField, type Currency } from "../utils/currency.js";
 import { THEME_COLORS, type ThemeColor } from "./themes.js";
 import {
   TRANSACTION_CATEGORIES,
@@ -9,6 +10,7 @@ export interface IBudget {
   user: Types.ObjectId;
   category: TransactionCategory;
   maximum: number;
+  currency: Currency;
   theme: ThemeColor;
 }
 
@@ -33,6 +35,7 @@ const budgetSchema = new mongoose.Schema<IBudget>({
     required: [true, "Maximum spend is required"],
     min: [0.01, "Maximum spend must be greater than zero"],
   },
+  currency: currencyField,
   theme: {
     type: String,
     enum: {

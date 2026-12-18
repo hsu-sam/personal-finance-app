@@ -40,14 +40,17 @@ const isSort = (value: string | null): value is TransactionSort =>
 const isCategory = (value: string | null): value is string =>
   TRANSACTION_CATEGORIES.some((category) => category === value);
 
-const Amount = ({ amount }: { amount: number }) => (
+const Amount = ({
+  amount,
+  currency,
+}: Pick<Transaction, "amount" | "currency">) => (
   <span
     className={clsx(
       "text-preset-4-bold",
       amount > 0 ? "text-green" : "text-grey-900",
     )}
   >
-    {formatSignedCurrency(amount)}
+    {formatSignedCurrency(amount, currency)}
   </span>
 );
 
@@ -114,7 +117,7 @@ export default function Transactions() {
       align: "right",
       cell: (transaction) => (
         <div className="flex flex-col items-end gap-50">
-          <Amount amount={transaction.amount} />
+          <Amount amount={transaction.amount} currency={transaction.currency} />
           <span className="text-preset-5 text-grey-500 @xl:hidden">
             {formatDate(transaction.date)}
           </span>

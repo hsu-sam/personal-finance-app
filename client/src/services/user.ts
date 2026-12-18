@@ -1,3 +1,4 @@
+import type { Currency } from "../utils/money";
 import type { MeResponse, User } from "../types/usert";
 import { api } from "./lib";
 
@@ -12,4 +13,11 @@ export const updateNotifications = async (body: NotificationsPayload) =>
       "/v1/users/me/notifications",
       body,
     )
+  ).data.data.user;
+
+export const updateCurrency = async (currency: Currency) =>
+  (
+    await api.patch<{ data: { user: User } }>("/v1/users/me/currency", {
+      currency,
+    })
   ).data.data.user;

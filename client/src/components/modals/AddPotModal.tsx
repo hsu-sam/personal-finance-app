@@ -1,4 +1,6 @@
 import Modal from "../../ui/Modal";
+import { useUserCurrency } from "../../hooks/useCurrency";
+import { MoneyInput } from "../../ui/MoneyInput";
 import { Input } from "../../ui/Input";
 import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
@@ -22,6 +24,7 @@ const options = Object.entries(THEMES).map(([label, color]) => ({
 }));
 
 export default function AddPotModal({ isOpen, onClose }: AddPotModalProps) {
+  const currency = useUserCurrency();
   const { mutate: createPot, isPending } = useCreatePot();
   const {
     register,
@@ -32,6 +35,7 @@ export default function AddPotModal({ isOpen, onClose }: AddPotModalProps) {
   } = useForm<PotFormData>({
     resolver: zodResolver(potSchema),
     defaultValues: {
+      currency,
       name: "",
       theme: THEMES.Green,
     },
@@ -65,13 +69,19 @@ export default function AddPotModal({ isOpen, onClose }: AddPotModalProps) {
           {...register("name")}
           error={errors.name?.message}
         />
-        <Input
-          label="Target"
-          placeholder="e.g. 2000"
-          startIcon="$"
-          type="number"
-          {...register("target", { valueAsNumber: true })}
-          error={errors.target?.message}
+        <Controller
+          control={control}
+          name="currency"
+          render={({ field }) => (
+            <MoneyInput
+              label="Target"
+              placeholder="e.g. 2000"
+              {...register("target", { valueAsNumber: true })}
+              error={errors.target?.message}
+              currency={field.value}
+              onCurrencyChange={field.onChange}
+            />
+          )}
         />
         <Controller
           control={control}

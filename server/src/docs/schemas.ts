@@ -1,6 +1,7 @@
 import type { OpenAPIV3 } from "openapi-types";
 import { THEME_COLORS } from "../models/themes.js";
 import { TRANSACTION_CATEGORIES } from "../models/transactionModels.js";
+import { CURRENCIES } from "../utils/currency.js";
 
 type Schema = OpenAPIV3.SchemaObject;
 type Ref = OpenAPIV3.ReferenceObject;
@@ -74,6 +75,14 @@ export const schemas: Record<string, Schema> = {
     example: "#277C78",
   },
 
+  Currency: {
+    type: "string",
+    enum: [...CURRENCIES],
+    description:
+      "ISO 4217 code. Amounts saved without one are in USD. On create, defaults to the user's currency.",
+    example: "USD",
+  },
+
   Category: {
     type: "string",
     enum: [...TRANSACTION_CATEGORIES],
@@ -106,21 +115,29 @@ export const schemas: Record<string, Schema> = {
       "balance",
       "isVerified",
       "timezone",
+      "currency",
       "notifications",
     ],
     properties: {
       _id: ref("ObjectId"),
       name: { type: "string", minLength: 3, maxLength: 20 },
       email: { type: "string", format: "email" },
-      balance: money(
-        "Calculated on each request: all transactions minus pot totals. Only /users/me includes it.",
-      ),
+      balance: {
+        type: "number",
+        nullable: true,
+        description:
+          "Calculated on each request, in `currency`: all transactions minus pot totals. Only /users/me includes it. Null when it mixes currencies and no exchange rates are available.",
+      },
       isVerified: { type: "boolean" },
       timezone: {
         type: "string",
         description:
           "IANA timezone sent by the browser at sign-up and login. Decides the user's today.",
         example: "Africa/Lagos",
+      },
+      currency: {
+        allOf: [ref("Currency")],
+        description: "What the Overview and combined totals are shown in.",
       },
       notifications: {
         type: "object",
@@ -140,6 +157,7 @@ export const schemas: Record<string, Schema> = {
       balance: 4836,
       isVerified: true,
       timezone: "Africa/Lagos",
+      currency: "USD",
       notifications: { email: true },
     },
   },
@@ -171,6 +189,7 @@ export const schemas: Record<string, Schema> = {
       "name",
       "target",
       "total",
+      "currency",
       "progression",
       "theme",
     ],
@@ -181,6 +200,10 @@ export const schemas: Record<string, Schema> = {
       target: money("Savings goal, greater than zero."),
       total: money(
         "Money saved in the pot. Never negative; may exceed the target.",
+      ),
+      currency: ref("Currency"),
+      displayTotal: money(
+        "`total` converted to the user's currency. Only in the list of pots.",
       ),
       progression: money(
         "Percentage of the target saved, rounded to two decimal places. Capped at 100.",
@@ -193,6 +216,7 @@ export const schemas: Record<string, Schema> = {
       name: "Savings",
       target: 2000,
       total: 159,
+      currency: "USD",
       progression: 7.95,
       theme: "#277C78",
     },
@@ -203,6 +227,10 @@ export const schemas: Record<string, Schema> = {
     properties: {
       name: { type: "string", maxLength: 30 },
       target: { type: "number", minimum: 0, exclusiveMinimum: true },
+      currency: {
+        allOf: [ref("Currency")],
+        description: "Can only change while the pot is empty.",
+      },
       theme: ref("ThemeColor"),
     },
   },
@@ -221,11 +249,12 @@ export const schemas: Record<string, Schema> = {
 
   LatestTransaction: {
     type: "object",
-    required: ["name", "amount", "date"],
+    required: ["name", "amount", "currency", "date"],
     properties: {
       name: { type: "string" },
       avatar: { type: "string" },
       amount: { type: "number" },
+      currency: ref("Currency"),
       date: { type: "string", format: "date-time" },
     },
   },
@@ -236,16 +265,20 @@ export const schemas: Record<string, Schema> = {
       "_id",
       "category",
       "maximum",
+      "currency",
       "theme",
       "spent",
       "remaining",
       "progression",
+      "displaySpent",
+      "displayMaximum",
       "latestSpending",
     ],
     properties: {
       _id: ref("ObjectId"),
       category: ref("Category"),
       maximum: money("Monthly spending limit."),
+      currency: ref("Currency"),
       theme: ref("ThemeColor"),
       spent: money(
         "Spent in this category during the month of the user's latest transaction.",
@@ -254,6 +287,8 @@ export const schemas: Record<string, Schema> = {
       progression: money(
         "Percentage of the maximum spent, rounded to two decimal places. Capped at 100.",
       ),
+      displaySpent: money("`spent` converted to the user's currency."),
+      displayMaximum: money("`maximum` converted to the user's currency."),
       latestSpending: {
         type: "array",
         maxItems: 3,
@@ -265,15 +300,19 @@ export const schemas: Record<string, Schema> = {
       _id: "6b06c1a2fa9c07db83d50d01",
       category: "Entertainment",
       maximum: 50,
+      currency: "USD",
       theme: "#277C78",
       spent: 15,
       remaining: 35,
       progression: 30,
+      displaySpent: 15,
+      displayMaximum: 50,
       latestSpending: [
         {
           name: "Pixel Playground",
           avatar: "./assets/images/avatars/pixel-playground.jpg",
           amount: -10,
+          currency: "USD",
           date: "2024-08-11T18:45:38Z",
         },
       ],
@@ -285,23 +324,33 @@ export const schemas: Record<string, Schema> = {
     properties: {
       category: ref("Category"),
       maximum: { type: "number", minimum: 0, exclusiveMinimum: true },
+      currency: ref("Currency"),
       theme: ref("ThemeColor"),
     },
   },
 
   BudgetsSummary: {
     type: "object",
-    required: ["totalSpent", "totalLimit"],
+    required: ["currency", "totalSpent", "totalLimit"],
     properties: {
+      currency: ref("Currency"),
       totalSpent: { type: "number" },
       totalLimit: { type: "number" },
     },
-    example: { totalSpent: 338, totalLimit: 975 },
+    example: { currency: "USD", totalSpent: 338, totalLimit: 975 },
   },
 
   Transaction: {
     type: "object",
-    required: ["_id", "name", "category", "date", "amount", "recurring"],
+    required: [
+      "_id",
+      "name",
+      "category",
+      "date",
+      "amount",
+      "currency",
+      "recurring",
+    ],
     properties: {
       _id: ref("ObjectId"),
       name: { type: "string" },
@@ -312,6 +361,7 @@ export const schemas: Record<string, Schema> = {
         type: "number",
         description: "Positive for money in, negative for money out.",
       },
+      currency: ref("Currency"),
       recurring: { type: "boolean" },
       recurringItem: {
         allOf: [ref("ObjectId")],
@@ -332,6 +382,7 @@ export const schemas: Record<string, Schema> = {
       category: "General",
       date: "2024-08-19T14:23:11Z",
       amount: 75.5,
+      currency: "USD",
       recurring: false,
     },
   },
@@ -345,6 +396,7 @@ export const schemas: Record<string, Schema> = {
         description:
           "Negative for money out, positive for money in. Rounded to cents; cannot be 0.",
       },
+      currency: ref("Currency"),
       category: ref("Category"),
       date: {
         type: "string",
@@ -373,8 +425,9 @@ export const schemas: Record<string, Schema> = {
 
   TransactionSummary: {
     type: "object",
-    required: ["balance", "income", "expenses", "latest"],
+    required: ["currency", "balance", "income", "expenses", "latest"],
     properties: {
+      currency: ref("Currency"),
       balance: money("All transactions minus pot totals."),
       income: money(
         "Money in during the user's current month. Balance adjustments are left out.",
@@ -386,10 +439,16 @@ export const schemas: Record<string, Schema> = {
         type: "array",
         maxItems: 5,
         items: ref("Transaction"),
-        description: "The 5 newest transactions.",
+        description: "The 5 newest transactions, converted to `currency`.",
       },
     },
-    example: { balance: 4836, income: 3814.25, expenses: 1699.75, latest: [] },
+    example: {
+      currency: "USD",
+      balance: 4836,
+      income: 3814.25,
+      expenses: 1699.75,
+      latest: [],
+    },
   },
 
   GroupTotal: {
@@ -412,6 +471,7 @@ export const schemas: Record<string, Schema> = {
       "anchor",
       "nextDue",
       "amount",
+      "currency",
       "prices",
       "status",
       "reminderDays",
@@ -444,6 +504,7 @@ export const schemas: Record<string, Schema> = {
       },
       lastPaidAt: { type: "string", format: "date-time" },
       amount: money("Current price."),
+      currency: ref("Currency"),
       prices: {
         type: "array",
         description: "Every price, oldest first; each applies from its date.",
@@ -486,6 +547,7 @@ export const schemas: Record<string, Schema> = {
       anchor: "2026-12-05T00:00:00.000Z",
       nextDue: "2026-12-05T00:00:00.000Z",
       amount: 15.49,
+      currency: "USD",
       prices: [{ amount: 15.49, from: "2026-12-01T00:00:00.000Z" }],
       status: "active",
       reminderDays: [7, 3, 1],
@@ -506,6 +568,10 @@ export const schemas: Record<string, Schema> = {
       },
       name: { type: "string", maxLength: 50 },
       amount: { type: "number", minimum: 0, exclusiveMinimum: true },
+      currency: {
+        allOf: [ref("Currency")],
+        description: "Changing it restarts the price history.",
+      },
       cycle: {
         type: "string",
         enum: ["weekly", "monthly", "quarterly", "yearly"],
@@ -542,8 +608,16 @@ export const schemas: Record<string, Schema> = {
 
   RecurringSummary: {
     type: "object",
-    required: ["monthlyEstimate", "paid", "upcoming", "dueSoon", "overdue"],
+    required: [
+      "currency",
+      "monthlyEstimate",
+      "paid",
+      "upcoming",
+      "dueSoon",
+      "overdue",
+    ],
     properties: {
+      currency: ref("Currency"),
       monthlyEstimate: money(
         "Average per month across active items: weekly × 52 ÷ 12, quarterly ÷ 3, yearly ÷ 12.",
       ),

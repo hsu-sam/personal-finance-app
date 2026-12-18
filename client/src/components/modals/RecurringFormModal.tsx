@@ -25,7 +25,10 @@ import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
 import { Input } from "../../ui/Input";
 import Modal from "../../ui/Modal";
+import { useUserCurrency } from "../../hooks/useCurrency";
+import { MoneyInput } from "../../ui/MoneyInput";
 import { SUBSCRIPTION_TEMPLATES } from "../../utils/subscriptionTemplates";
+import type { Currency } from "../../utils/money";
 import { THEMES } from "../../utils/theme";
 import { TRANSACTION_CATEGORIES } from "../../utils/transactionCategory";
 
@@ -64,7 +67,7 @@ const day = (iso?: string) => iso?.slice(0, 10) ?? "";
 type Step = { title: string; fields: FieldPath<RecurringFormData>[] };
 
 const STEPS: Step[] = [
-  { title: "What it is", fields: ["name", "amount", "cycle"] },
+  { title: "What it is", fields: ["name", "amount", "currency", "cycle"] },
   {
     title: "When",
     fields: ["hasTrial", "nextDue", "trialEndsAt", "reminderDays"],
@@ -131,11 +134,13 @@ function StepIndicator({
 }
 
 const toFormValues = (
+  currency: Currency,
   kind: RecurringKind,
   item?: Recurring,
 ): RecurringFormData => ({
   name: item?.name ?? "",
   amount: item?.amount ?? Number.NaN,
+  currency: item?.currency ?? currency,
   cycle: item?.cycle ?? "monthly",
   hasTrial: Boolean(item?.trialEndsAt),
   nextDue: day(item?.nextDue),
@@ -153,6 +158,7 @@ export default function RecurringFormModal({
   item,
   onSaved,
 }: RecurringFormModalProps) {
+  const currency = useUserCurrency();
   const isEditing = Boolean(item);
   const noun = kind === "income" ? "Income" : "Subscription";
   const { mutate: create, isPending: isCreating } = useCreateRecurring();
@@ -170,7 +176,7 @@ export default function RecurringFormModal({
     formState: { errors, isDirty, dirtyFields },
   } = useForm<RecurringFormData>({
     resolver: zodResolver(recurringSchema),
-    defaultValues: toFormValues(kind, item),
+    defaultValues: toFormValues(currency, kind, item),
   });
   const hasTrial = useWatch({ control, name: "hasTrial" });
   const [step, setStep] = useState(0);
@@ -203,6 +209,7 @@ export default function RecurringFormModal({
     const base: RecurringPayload = {
       name: data.name,
       amount: data.amount,
+      currency: data.currency,
       cycle: data.cycle,
       category: data.category,
       reminderDays: data.reminderDays,
@@ -231,7 +238,7 @@ export default function RecurringFormModal({
   const callbacks = {
     onSuccess: (saved: Recurring) => {
       toast.success(isEditing ? `${noun} updated.` : `${noun} added.`);
-      reset(toFormValues(kind));
+      reset(toFormValues(currency, kind));
       onSaved?.(saved);
       close();
     },
@@ -321,36 +328,37 @@ export default function RecurringFormModal({
               {...register("name")}
               error={errors.name?.message}
             />
-            <div className="grid grid-cols-2 gap-200">
-              <Input
-                label="Amount"
-                placeholder="e.g. 15.49"
-                startIcon="$"
-                type="number"
-                step="0.01"
-                min="0.01"
-                inputMode="decimal"
-                {...register("amount", { valueAsNumber: true })}
-                error={errors.amount?.message}
-                description={
-                  isEditing
-                    ? "A new price applies from the next charge."
-                    : undefined
-                }
-              />
-              <Controller
-                control={control}
-                name="cycle"
-                render={({ field }) => (
-                  <Dropdown
-                    label="Repeats"
-                    options={cycleOptions}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            </div>
+            <Controller
+              control={control}
+              name="currency"
+              render={({ field }) => (
+                <MoneyInput
+                  label="Amount"
+                  placeholder="e.g. 15.49"
+                  {...register("amount", { valueAsNumber: true })}
+                  error={errors.amount?.message}
+                  description={
+                    isEditing
+                      ? "A new price applies from the next charge."
+                      : undefined
+                  }
+                  currency={field.value}
+                  onCurrencyChange={field.onChange}
+                />
+              )}
+            />
+            <Controller
+              control={control}
+              name="cycle"
+              render={({ field }) => (
+                <Dropdown
+                  label="Repeats"
+                  options={cycleOptions}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
           </div>
         )}
 

@@ -1,5 +1,6 @@
 import Modal from "../../ui/Modal";
-import { Input } from "../../ui/Input";
+import { useUserCurrency } from "../../hooks/useCurrency";
+import { MoneyInput } from "../../ui/MoneyInput";
 import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
 import { THEMES } from "../../utils/theme";
@@ -31,6 +32,7 @@ export default function AddBudgetModal({
   isOpen,
   onClose,
 }: AddBudgetModalProps) {
+  const currency = useUserCurrency();
   const { mutate: createBudget, isPending } = useCreateBudget();
   const {
     register,
@@ -41,6 +43,7 @@ export default function AddBudgetModal({
   } = useForm<BudgetFormData>({
     resolver: zodResolver(budgetSchema),
     defaultValues: {
+      currency,
       category: "",
       maximum: 0,
       theme: THEMES.Green,
@@ -82,13 +85,19 @@ export default function AddBudgetModal({
             />
           )}
         />
-        <Input
-          label="Maximum Spend"
-          type="number"
-          placeholder="e.g. 2000"
-          startIcon="$"
-          {...register("maximum", { valueAsNumber: true })}
-          error={errors.maximum?.message}
+        <Controller
+          control={control}
+          name="currency"
+          render={({ field }) => (
+            <MoneyInput
+              label="Maximum Spend"
+              placeholder="e.g. 2000"
+              {...register("maximum", { valueAsNumber: true })}
+              error={errors.maximum?.message}
+              currency={field.value}
+              onCurrencyChange={field.onChange}
+            />
+          )}
         />
         <Controller
           control={control}

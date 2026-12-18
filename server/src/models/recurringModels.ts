@@ -1,4 +1,5 @@
 import mongoose, { Schema, type HydratedDocument, type Types } from "mongoose";
+import { currencyField, type Currency } from "../utils/currency.js";
 import { THEME_COLORS, type ThemeColor } from "./themes.js";
 import {
   TRANSACTION_CATEGORIES,
@@ -36,6 +37,8 @@ export interface IRecurring {
   lastPaidAt?: Date;
   /** Current price; `prices` keeps every change, oldest first. */
   amount: number;
+  /** Applies to `amount` and every entry in `prices`. */
+  currency: Currency;
   prices: PriceChange[];
   /** Free trial: nothing is charged before this day. */
   trialEndsAt?: Date;
@@ -91,6 +94,7 @@ const recurringSchema = new mongoose.Schema<IRecurring>(
       required: [true, "Amount is required"],
       min: [0.01, "Amount must be greater than zero"],
     },
+    currency: currencyField,
     prices: {
       type: [
         {

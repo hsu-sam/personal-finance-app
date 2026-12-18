@@ -8,6 +8,7 @@ import DeletePotModal from "./modals/DeletePotModal";
 import WithdrawPotModal from "./modals/WithdrawPotModal";
 import DepositPotModal from "./modals/DepositPotModal";
 import { PotsSkeleton } from "./Skeletons/PotSkeleton";
+import { formatCurrency, formatShortCurrency } from "../utils/money";
 import emptyState from "../assets/images/svgs/empty.svg";
 
 export default function Pots() {
@@ -59,7 +60,9 @@ export default function Pots() {
             <div className="flex flex-col gap-200">
               <div className="flex items-center justify-between">
                 <p className="text-preset-4 text-grey-500">Total Saved</p>
-                <p className="text-preset-1">${pot.total}</p>
+                <p className="text-preset-1">
+                  {formatCurrency(pot.total, pot.currency)}
+                </p>
               </div>
               <div className="flex flex-col gap-3.25">
                 <div
@@ -80,7 +83,9 @@ export default function Pots() {
                 </div>
                 <div className="flex items-center justify-between">
                   <p className="text-preset-5-bold">{pot.progression}%</p>
-                  <p className="text-preset-5">Target of ${pot.target}</p>
+                  <p className="text-preset-5">
+                    Target of {formatShortCurrency(pot.target, pot.currency)}
+                  </p>
                 </div>
               </div>
             </div>

@@ -5,6 +5,7 @@ import {
 } from "../services/budgetService.js";
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
+import { parseCurrency } from "../utils/parse.js";
 
 export const getAllBudgets = catchAsync(async (req, res) => {
   const { budgets, summary } = await getBudgetsWithSummary(req.user);
@@ -17,11 +18,13 @@ export const getAllBudgets = catchAsync(async (req, res) => {
 });
 
 export const createBudget = catchAsync(async (req, res) => {
-  const { category, maximum, theme } = req.body;
+  const { category, maximum, currency, theme } = req.body;
   const budget = await Budget.create({
     user: req.user._id,
     category,
     maximum,
+    currency:
+      currency === undefined ? req.user.currency : parseCurrency(currency),
     theme,
   });
 
@@ -32,10 +35,15 @@ export const createBudget = catchAsync(async (req, res) => {
 });
 
 export const updateBudget = catchAsync(async (req, res) => {
-  const { category, maximum, theme } = req.body;
+  const { category, maximum, currency, theme } = req.body;
   const budget = await Budget.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
-    { category, maximum, theme },
+    {
+      category,
+      maximum,
+      ...(currency !== undefined && { currency: parseCurrency(currency) }),
+      theme,
+    },
     { returnDocument: "after", runValidators: true },
   );
 

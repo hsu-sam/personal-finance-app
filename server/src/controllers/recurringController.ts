@@ -20,7 +20,12 @@ import {
 import AppError from "../utils/appError.js";
 import catchAsync from "../utils/catchAsync.js";
 import { parseAmount } from "../utils/money.js";
-import { parseDay, parseOneOf, parsePositiveInt } from "../utils/parse.js";
+import {
+  parseCurrency,
+  parseDay,
+  parseOneOf,
+  parsePositiveInt,
+} from "../utils/parse.js";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -35,7 +40,13 @@ const parseKind = (value: unknown): RecurringKind =>
 type RecurringInput = Partial<
   Pick<
     IRecurring,
-    "name" | "category" | "theme" | "cycle" | "reminderDays" | "note"
+    | "name"
+    | "currency"
+    | "category"
+    | "theme"
+    | "cycle"
+    | "reminderDays"
+    | "note"
   >
 > & {
   amount?: number;
@@ -46,6 +57,9 @@ type RecurringInput = Partial<
 
 const parseInput = (body: Record<string, unknown>): RecurringInput => ({
   ...(body.name !== undefined && { name: body.name as string }),
+  ...(body.currency !== undefined && {
+    currency: parseCurrency(body.currency),
+  }),
   ...(body.category !== undefined && {
     category: body.category as IRecurring["category"],
   }),
@@ -133,6 +147,7 @@ export const createRecurring = catchAsync(async (req, res) => {
   const kind = parseKind(req.body.kind);
   await assertNameFree(req.user._id, kind, rest.name);
   const item = await Recurring.create({
+    currency: req.user.currency,
     ...rest,
     user: req.user._id,
     kind,
@@ -152,9 +167,8 @@ export const createRecurring = catchAsync(async (req, res) => {
 export const updateRecurring = catchAsync(async (req, res) => {
   const item = await findOwned(req.user, String(req.params.id));
   const today = todayIn(req.user.timezone);
-  const { amount, nextDue, trialEndsAt, status, cycle, ...rest } = parseInput(
-    req.body,
-  );
+  const { amount, currency, nextDue, trialEndsAt, status, cycle, ...rest } =
+    parseInput(req.body);
 
   await assertNameFree(req.user._id, item.kind, rest.name, item._id);
   item.set(rest);
@@ -169,8 +183,14 @@ export const updateRecurring = catchAsync(async (req, res) => {
   if (trialEndsAt === null) item.trialEndsAt = undefined;
   else if (trialEndsAt) item.trialEndsAt = trialEndsAt;
 
+  // Prices in different currencies can't be compared, so the history restarts.
+  if (currency && currency !== item.currency) {
+    item.currency = currency;
+    item.amount = amount ?? item.amount;
+    item.prices = [{ amount: item.amount, from: today }];
+  }
   // A new price applies from the next charge; earlier payments keep theirs.
-  if (amount !== undefined && amount !== item.amount) {
+  else if (amount !== undefined && amount !== item.amount) {
     const from = item.nextDue;
     const last = item.prices.at(-1);
     if (last && last.from.getTime() === from.getTime()) last.amount = amount;

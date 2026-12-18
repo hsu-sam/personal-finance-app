@@ -1,33 +1,40 @@
 import type { ClientSession, Types } from "mongoose";
+import type { Rates } from "../models/exchangeRateModel.js";
 import Pot from "../models/potModels.js";
 import Transaction from "../models/transactionModels.js";
+import { CURRENCY_OR_DEFAULT, type Currency } from "../utils/currency.js";
 import { roundCents } from "../utils/money.js";
+import { sumIn, type CurrencyAmount } from "./rateService.js";
 
-type Sum = { total: number };
-
-const sumField = (field: string) => [
-  { $group: { _id: null, total: { $sum: field } } },
+const sumByCurrency = (field: string) => [
+  { $group: { _id: CURRENCY_OR_DEFAULT, amount: { $sum: field } } },
+  { $project: { _id: 0, currency: "$_id", amount: 1 } },
 ];
 
 /**
- * Money available to spend: every transaction, minus what sits in pots. It is
- * calculated, never stored, so editing or deleting a transaction can't leave
- * it wrong. Pass `session` to read inside a Mongo transaction.
+ * Money available to spend, in `currency`: every transaction, minus what sits
+ * in pots. It is calculated, never stored, so editing or deleting a
+ * transaction can't leave it wrong. Pass `session` to read inside a Mongo
+ * transaction.
  */
 export const getBalance = async (
   userId: Types.ObjectId,
+  currency: Currency,
+  rates: Rates | null,
   session: ClientSession | null = null,
 ): Promise<number> => {
-  const [[transactions], [pots]] = await Promise.all([
-    Transaction.aggregate<Sum>([
+  const [transactions, pots] = await Promise.all([
+    Transaction.aggregate<CurrencyAmount>([
       { $match: { user: userId } },
-      ...sumField("$amount"),
+      ...sumByCurrency("$amount"),
     ]).session(session),
-    Pot.aggregate<Sum>([
+    Pot.aggregate<CurrencyAmount>([
       { $match: { user: userId } },
-      ...sumField("$total"),
+      ...sumByCurrency("$total"),
     ]).session(session),
   ]);
 
-  return roundCents((transactions?.total ?? 0) - (pots?.total ?? 0));
+  return roundCents(
+    sumIn(transactions, currency, rates) - sumIn(pots, currency, rates),
+  );
 };

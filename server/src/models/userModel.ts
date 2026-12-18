@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import mongoose, { type HydratedDocument, type Model } from "mongoose";
 import validator from "validator";
 import { DEFAULT_TIMEZONE, isValidTimezone } from "../services/clock.js";
+import { currencyField, type Currency } from "../utils/currency.js";
 
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 10 * 60 * 1000;
@@ -13,6 +14,8 @@ export interface IUser {
   password: string;
   confirmPassword?: string;
   timezone: string;
+  /** What the Overview and combined totals are shown in. */
+  currency: Currency;
   notifications: { email: boolean };
   isVerified: boolean;
   passwordChangedAt?: Date;
@@ -76,6 +79,7 @@ const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>(
       default: DEFAULT_TIMEZONE,
       validate: [isValidTimezone, "{VALUE} is not a valid timezone"],
     },
+    currency: currencyField,
     notifications: {
       email: { type: Boolean, default: true },
     },

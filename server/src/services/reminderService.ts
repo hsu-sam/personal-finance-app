@@ -4,6 +4,7 @@ import Recurring, {
 } from "../models/recurringModels.js";
 import ReminderLog from "../models/reminderLogModel.js";
 import User from "../models/userModel.js";
+import { formatMoney, type Currency } from "../utils/currency.js";
 import { sendReminderEmail } from "../utils/email.js";
 import { addDays, daysBetween, localHour, today } from "./clock.js";
 import { priceOn } from "./recurringSchedule.js";
@@ -19,6 +20,7 @@ export type Reminder = {
   item: Types.ObjectId;
   name: string;
   amount: number;
+  currency: Currency;
   dueDate: Date;
   daysBefore: number;
   /** The charge is the first one after a free trial. */
@@ -36,10 +38,6 @@ export type ReminderRunResult = {
   failed: number;
 };
 
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 // Due dates are calendar days stored as UTC midnight.
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
@@ -70,6 +68,7 @@ export const reminderFor = (
     item: item._id,
     name: item.name,
     amount: priceOn(item, dueDate),
+    currency: item.currency,
     dueDate,
     daysBefore,
     trialEnds,
@@ -172,7 +171,7 @@ export const sendDueReminders = async (
 
     const items = reminders.map((reminder) => ({
       name: reminder.name,
-      amount: currency.format(reminder.amount),
+      amount: formatMoney(reminder.amount, reminder.currency),
       when: formatWhen(reminder.daysBefore),
       date: dayFormat.format(reminder.dueDate),
       trialEnds: reminder.trialEnds,

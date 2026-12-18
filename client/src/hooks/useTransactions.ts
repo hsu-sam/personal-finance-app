@@ -24,8 +24,8 @@ type EditTransactionValues = {
 /** Everything that shows a balance, totals or spending. */
 export const invalidateMoney = (queryClient: QueryClient) =>
   Promise.all(
-    ["transactions", "summary", "budgets", "recurring", "user"].map((key) =>
-      queryClient.invalidateQueries({ queryKey: [key] }),
+    ["transactions", "summary", "budgets", "pots", "recurring", "user"].map(
+      (key) => queryClient.invalidateQueries({ queryKey: [key] }),
     ),
   );
 
