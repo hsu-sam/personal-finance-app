@@ -134,29 +134,18 @@ function CurrencySettings({ user }: { user: User }) {
       </div>
 
       <Dropdown
-        label="Show totals in"
         options={currencyOptions}
         value={currency}
         onChange={setCurrency}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-200">
-        <Button
-          type="submit"
-          isLoading={isPending}
-          disabled={isPending || currency === user.currency}
-        >
-          Save Changes
-        </Button>
-        <a
-          href="https://www.exchangerate-api.com"
-          target="_blank"
-          rel="noreferrer"
-          className="text-preset-5 text-grey-500 underline hover:text-grey-900"
-        >
-          Rates By Exchange Rate API
-        </a>
-      </div>
+      <Button
+        type="submit"
+        isLoading={isPending}
+        disabled={isPending || currency === user.currency}
+      >
+        Save Changes
+      </Button>
     </form>
   );
 }

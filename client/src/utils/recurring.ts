@@ -44,7 +44,7 @@ export const cycleLabel = (cycle: Cycle) => CYCLE_LABELS[cycle];
 export const STATE_LABELS: Record<Recurring["state"], string> = {
   paid: "Paid",
   dueSoon: "Due soon",
-  overdue: "Overdue",
+  overdue: "Due",
   upcoming: "Upcoming",
   trial: "Free trial",
   paused: "Paused",

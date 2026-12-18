@@ -75,7 +75,7 @@ function SummaryCards({
         ...(summary.overdue.count > 0
           ? [
               {
-                label: "Overdue",
+                label: "Due",
                 value: groupText(summary.overdue, summary.currency),
                 urgent: true,
               },
